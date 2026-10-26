@@ -1,0 +1,36 @@
+# Dependencias
+node_modules/
+
+# Compilación y artefactos
+dist/
+build/
+
+# Reportes de cobertura y pruebas
+coverage/
+.nyc_output/
+
+# SonarQube cache
+.scannerwork/
+
+# Variables de entorno
+.env
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+*.log
+
+# Sistema Operativo e IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
