@@ -1,6 +1,6 @@
 # Sistema de Gestión de Biblioteca Digital y Préstamos 📚
 
-Backend modular desarrollado con **Node.js, Express, TypeScript, Jest y SonarQube** para un equipo de 4 desarrolladores con arquitectura limpia, desacoplamiento por capas y control riguroso de calidad.
+Backend modular desarrollado con **Node.js (JavaScript ES Modules), Express, Jest y SonarQube** para un equipo de 4 desarrolladores con arquitectura limpia, desacoplamiento por capas y control riguroso de calidad.
 
 ---
 
@@ -13,20 +13,18 @@ Backend modular desarrollado con **Node.js, Express, TypeScript, Jest y SonarQub
 | **Persona 3** | `loans` | `prestamos` | Registro de entregas y devoluciones, control de fechas, detección de mora. | `/api/v1/loans` |
 | **Persona 4** | `penalties` | `penalizaciones` | Cobros por mora, multas por daños y gestión de estado de pago (`PENDIENTE`, `PAGADO`, `CONDONADO`). | `/api/v1/penalties` |
 
-> 📌 **Estrategia Git sin conflictos:** Cada desarrollador trabaja exclusivamente en su carpeta `src/modules/<modulo>/`. Nadie debe modificar directamente el módulo de un compañero. La integración se hace únicamente en `src/routes.ts`.
+> 📌 **Estrategia Git sin conflictos:** Cada desarrollador trabaja exclusivamente en su carpeta `src/modules/<modulo>/`. Nadie debe modificar directamente el módulo de un compañero. La integración se hace únicamente en `src/routes.js`.
 
 ---
 
 ## 🏗️ Arquitectura de Carpetas por Módulo
 
-Cada módulo sigue el principio de inversión de dependencias y responsabilidad única:
+Cada módulo sigue el principio de responsabilidad única e inversión de dependencias:
 
 ```text
 src/modules/<nombre_modulo>/
 ├── controllers/          # Manejadores HTTP (Express Request/Response)
-├── dto/                  # Data Transfer Objects (validación de entrada/salida)
-├── models/               # Interfaces y tipos de dominio
-├── repositories/         # Abstracción y acceso a base de datos (con interfaces)
+├── repositories/         # Acceso a base de datos MySQL con sentencias preparadas
 ├── services/             # Lógica de negocio pura (desacoplada del framework)
 ├── routes/               # Definición de endpoints Express del módulo
 └── tests/                # Pruebas unitarias en Jest (mocks de repositorios)
@@ -38,7 +36,7 @@ src/modules/<nombre_modulo>/
 
 - **Node.js**: v18.0.0 o superior
 - **MySQL**: v8.0 o MariaDB equivalente
-- **SonarQube Scanner**: Instalado localmente o vía SonarQube CLI
+- **SonarQube Scanner**: Instalado localmente en `http://localhost:9000`
 
 ---
 
@@ -59,7 +57,7 @@ cp .env.example .env
 Ajusta tus credenciales de base de datos MySQL en `.env`.
 
 ### 3. Crear las tablas en la Base de Datos
-Ejecuta el script SQL ubicado en `database/init.sql` en tu cliente de MySQL favorito (MySQL Workbench, DBeaver, o consola):
+Ejecuta el script SQL ubicado en `database/init.sql` en tu cliente de MySQL favorito:
 ```bash
 mysql -u root -p < database/init.sql
 ```
@@ -74,36 +72,35 @@ El servidor arrancará en: `http://localhost:3000/api/v1`
 
 ## 🧪 Pruebas Unitarias y Cobertura (Requerimiento 70% Exacto)
 
-El proyecto tiene configurado Jest con un **umbral estricto del 70%** (`coverageThreshold` en branches, functions, lines y statements). Si un cambio no cumple con esta cobertura mínima, el build fallará automáticamente.
+El proyecto tiene configurado Jest con un **umbral estricto del 70%** (`coverageThreshold` en branches, functions, lines y statements).
 
 ```bash
-# Ejecutar todas las pruebas
+# Ejecutar todas las pruebas unitarias
 npm test
 
 # Ejecutar pruebas y generar reporte de cobertura LCOV para SonarQube
 npm run test:cov
 ```
 
-El reporte se guardará en `coverage/lcov.info` y en formato navegable en `coverage/lcov-report/index.html`.
+El reporte se guardará en `coverage/lcov.info` y en formato navegable HTML en `coverage/lcov-report/index.html`.
 
 ---
 
 ## 🔍 Análisis Estático con SonarQube
 
-1. Asegúrate de tener SonarQube corriendo localmente (por ejemplo en `http://localhost:9000`).
-2. Genera primero el reporte de cobertura:
+1. Inicia tu servidor SonarQube local en `http://localhost:9000`.
+2. Genera el reporte de cobertura:
    ```bash
    npm run test:cov
    ```
 3. Ejecuta el scanner:
    ```bash
-   sonar-scanner
+   npm run sonar
    ```
-4. Ingresa a la interfaz web de SonarQube para visualizar el Quality Gate, code smells, hotspots de seguridad y métricas de deuda técnica.
 
 ---
 
-## 🧹 Linteo y Formateo de Código
+## 🧹 Linteo de Código (ESLint)
 
 ```bash
 # Verificar cumplimiento estricto de ESLint

@@ -1,26 +1,22 @@
 /** @type {import('jest').Config} */
 const config = {
-  preset: 'ts-jest',
   testEnvironment: 'node',
+  transform: {},
   roots: ['<rootDir>/src'],
-  testMatch: ['**/*.spec.ts', '**/*.test.ts'],
-  moduleFileExtensions: ['ts', 'js', 'json', 'node'],
+  testMatch: ['**/*.spec.js', '**/*.test.js'],
+  moduleFileExtensions: ['js', 'json', 'node'],
 
-  // Cobertura de pruebas
   collectCoverage: true,
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'text-summary', 'lcov', 'html'],
 
-  // Archivos objetivo a auditar cobertura (Regla de negocio principal en Services)
   collectCoverageFrom: [
-    'src/modules/**/services/**/*.ts',
-    '!src/**/*.interface.ts',
-    '!src/**/*.dto.ts',
-    '!src/**/*.routes.ts',
-    '!src/**/index.ts'
+    'src/modules/**/services/**/*.js',
+    '!src/**/*.routes.js',
+    '!src/**/index.js'
   ],
 
-  // REQUERIMIENTO ESTRICTO: 70% global en todas las métricas
+  // Requerimiento estricto: 70% exacto en todas las métricas
   coverageThreshold: {
     global: {
       branches: 70,
@@ -34,4 +30,4 @@ const config = {
   clearMocks: true
 };
 
-module.exports = config;
+export default config;
