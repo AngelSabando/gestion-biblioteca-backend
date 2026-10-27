@@ -5,11 +5,8 @@ export class UserController {
 
   register = async (req, res, next) => {
     try {
-      const created = await this.userService.register(req.body);
-      res.status(201).json({
-        status: 'success',
-        data: created
-      });
+      const user = await this.userService.register(req.body);
+      res.status(201).json({ status: 'success', data: user });
     } catch (error) {
       next(error);
     }
@@ -17,12 +14,8 @@ export class UserController {
 
   getProfile = async (req, res, next) => {
     try {
-      const userId = Number(req.params.id);
-      const profile = await this.userService.getProfile(userId);
-      res.status(200).json({
-        status: 'success',
-        data: profile
-      });
+      const user = await this.userService.getProfile(Number(req.params.id));
+      res.status(200).json({ status: 'success', data: user });
     } catch (error) {
       next(error);
     }
@@ -31,10 +24,7 @@ export class UserController {
   listAll = async (_req, res, next) => {
     try {
       const users = await this.userService.listAll();
-      res.status(200).json({
-        status: 'success',
-        data: users
-      });
+      res.status(200).json({ status: 'success', data: users });
     } catch (error) {
       next(error);
     }
@@ -42,12 +32,11 @@ export class UserController {
 
   deactivate = async (req, res, next) => {
     try {
-      const userId = Number(req.params.id);
-      const success = await this.userService.deactivateUser(userId);
+      const result = await this.userService.deactivateUser(Number(req.params.id));
       res.status(200).json({
         status: 'success',
         message: 'Usuario desactivado exitosamente',
-        deactivated: success
+        deactivated: result
       });
     } catch (error) {
       next(error);
