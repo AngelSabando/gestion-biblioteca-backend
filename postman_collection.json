@@ -1,0 +1,282 @@
+{
+  "info": {
+    "_postman_id": "b47e2a91-9c63-481d-bf41-7e834bfa9001",
+    "name": "Sistema Gestión Biblioteca Digital - API",
+    "description": "Colección completa para pruebas funcionales de los 4 módulos del Sistema de Gestión de Biblioteca Digital y Préstamos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Sistema / Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            },
+            "description": "Verifica que el servidor backend esté en línea y respondiendo."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Módulo Usuarios (Persona 1)",
+      "item": [
+        {
+          "name": "Listar Todos los Usuarios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users",
+              "host": ["{{base_url}}"],
+              "path": ["users"]
+            },
+            "description": "Obtiene la lista completa de usuarios con sus roles y estados."
+          }
+        },
+        {
+          "name": "Obtener Perfil de Usuario por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/3",
+              "host": ["{{base_url}}"],
+              "path": ["users", "3"]
+            },
+            "description": "Consulta los datos de un usuario específico por su ID."
+          }
+        },
+        {
+          "name": "Registrar Nuevo Usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Estudiante Demo\",\n  \"correo\": \"demo.estudiante@universidad.edu.ec\",\n  \"contrasena\": \"segura123\",\n  \"rol\": \"LECTOR\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/users/register",
+              "host": ["{{base_url}}"],
+              "path": ["users", "register"]
+            },
+            "description": "Registra un nuevo usuario en el sistema validando formato de correo y contraseña."
+          }
+        },
+        {
+          "name": "Desactivar Usuario",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/users/3/deactivate",
+              "host": ["{{base_url}}"],
+              "path": ["users", "3", "deactivate"]
+            },
+            "description": "Cambia el estado de un usuario a INACTIVO."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Módulo Libros (Persona 2)",
+      "item": [
+        {
+          "name": "Listar Catálogo de Libros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/books",
+              "host": ["{{base_url}}"],
+              "path": ["books"]
+            },
+            "description": "Retorna el catálogo completo con licencias disponibles y totales."
+          }
+        },
+        {
+          "name": "Obtener Libro por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/books/1",
+              "host": ["{{base_url}}"],
+              "path": ["books", "1"]
+            },
+            "description": "Consulta el detalle y disponibilidad de un libro por su ID."
+          }
+        },
+        {
+          "name": "Registrar Nuevo Libro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Microservicios con Node.js y Docker\",\n  \"autor\": \"Lucas Martin\",\n  \"isbn\": \"978-9876543210\",\n  \"categoria\": \"Arquitectura de Software\",\n  \"descripcion\": \"Diseño y despliegue de microservicios contenerizados de alta escala.\",\n  \"archivo_url\": \"https://biblioteca-digital.local/libros/microservicios.pdf\",\n  \"licencias_totales\": 4\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/books",
+              "host": ["{{base_url}}"],
+              "path": ["books"]
+            },
+            "description": "Crea un libro en el catálogo con control de licencias iniciales."
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Módulo Préstamos (Persona 3)",
+      "item": [
+        {
+          "name": "Registrar Préstamo de Libro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_usuario\": 3,\n  \"id_libro\": 2,\n  \"dias_prestamo\": 7\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/loans",
+              "host": ["{{base_url}}"],
+              "path": ["loans"]
+            },
+            "description": "Registra un préstamo calculando automáticamente la fecha de devolución prevista."
+          }
+        },
+        {
+          "name": "Consultar Préstamos por Usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loans/user/3",
+              "host": ["{{base_url}}"],
+              "path": ["loans", "user", "3"]
+            },
+            "description": "Obtiene el historial de préstamos (activos y devueltos) de un lector."
+          }
+        },
+        {
+          "name": "Consultar Préstamos Vencidos (En Mora)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loans/status/overdue",
+              "host": ["{{base_url}}"],
+              "path": ["loans", "status", "overdue"]
+            },
+            "description": "Detecta automáticamente los préstamos activos cuya fecha de devolución ya expiró."
+          }
+        },
+        {
+          "name": "Devolver Libro Prestado",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/loans/1/return",
+              "host": ["{{base_url}}"],
+              "path": ["loans", "1", "return"]
+            },
+            "description": "Registra la entrega del libro, actualiza la fecha real de devolución y pasa el estado a DEVUELTO."
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Módulo Penalizaciones (Persona 4)",
+      "item": [
+        {
+          "name": "Aplicar Nueva Penalización",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_prestamo\": 3,\n  \"motivo\": \"Retraso de 10 días en la devolución del ejemplar\",\n  \"monto\": 5.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/penalties",
+              "host": ["{{base_url}}"],
+              "path": ["penalties"]
+            },
+            "description": "Genera una sanción monetaria vinculada al préstamo en mora con estado inicial PENDIENTE."
+          }
+        },
+        {
+          "name": "Consultar Penalizaciones por Préstamo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/penalties/loan/3",
+              "host": ["{{base_url}}"],
+              "path": ["penalties", "loan", "3"]
+            },
+            "description": "Obtiene las penalizaciones asociadas a un préstamo específico."
+          }
+        },
+        {
+          "name": "Actualizar Estado de Pago de Penalización",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PAGADO\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/penalties/1/status",
+              "host": ["{{base_url}}"],
+              "path": ["penalties", "1", "status"]
+            },
+            "description": "Actualiza el cobro de la multa a PAGADO o CONDONADO."
+          }
+        }
+      ]
+    }
+  ]
+}
