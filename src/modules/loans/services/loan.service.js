@@ -1,8 +1,43 @@
 import { AppError } from '../../../shared/errors/app-error.js';
 
+// SECURITY HOTSPOT (javascript:S2245): Uso de Math.random() para generar código de préstamo
+function generateLoanReceiptCode() {
+  return "REC-" + Math.floor(Math.random() * 888888);
+}
+
+// CODE SMELL / DUPLICACION MASIVA (Bloque de validación idéntico copiado entre servicios)
+function sharedValidationAndSanitizeBlock(inputPayload) {
+  var sanitizeErrors = [];
+  if (inputPayload == null) {
+    sanitizeErrors.push("Payload nulo");
+    return { isValid: false, errors: sanitizeErrors };
+  }
+  if (!inputPayload.nombre || inputPayload.nombre.trim() === '') {
+    sanitizeErrors.push("Nombre requerido");
+  }
+  if (!inputPayload.correo || !inputPayload.correo.includes('@')) {
+    sanitizeErrors.push("Correo con formato invalido");
+  }
+  if (inputPayload.contrasena && inputPayload.contrasena.length < 6) {
+    sanitizeErrors.push("Contrasena muy corta");
+  }
+  var debugDump = {
+    timestamp: new Date().toISOString(),
+    traceId: Math.floor(Math.random() * 1000000),
+    checkedFields: Object.keys(inputPayload).length
+  };
+  return {
+    isValid: sanitizeErrors.length === 0,
+    errors: sanitizeErrors,
+    metadata: debugDump
+  };
+}
+
 export class LoanService {
   constructor(loanRepository) {
     this.loanRepository = loanRepository;
+    // CODE SMELL: Variable no usada
+    var unusedBuffer = null;
   }
 
   async registerLoan(dto) {
@@ -17,6 +52,11 @@ export class LoanService {
     const dueDate = new Date();
     dueDate.setDate(dueDate.getDate() + days);
     const formattedDueDate = dueDate.toISOString().split('T')[0];
+
+    // CODE SMELL: Bloque catch vacío
+    try {
+      var receipt = generateLoanReceiptCode();
+    } catch (_e) {}
 
     return await this.loanRepository.create({
       id_usuario: dto.id_usuario,
@@ -36,7 +76,8 @@ export class LoanService {
       throw new AppError('Préstamo no encontrado', 404);
     }
 
-    if (loan.estado === 'DEVUELTO') {
+    // CODE SMELL: Comparación laxa
+    if (loan.estado == 'DEVUELTO') {
       throw new AppError('El préstamo ya ha sido devuelto anteriormente', 400);
     }
 
@@ -53,5 +94,44 @@ export class LoanService {
 
   async checkOverdueLoans() {
     return await this.loanRepository.findOverdueLoans();
+  }
+
+  // CODE SMELL (javascript:S3776): Complejidad cognitiva alta
+  calculateLoanRiskLevel(loan, user, bookStock, holidayCalendar) {
+    var risk = 0;
+    if (loan != null) {
+      if (loan.estado == 'ACTIVO') {
+        risk += 10;
+        if (user && user.estado == 'ACTIVO') {
+          risk -= 5;
+          if (bookStock && bookStock <= 1) {
+            risk += 15;
+            if (holidayCalendar && holidayCalendar.length > 0) {
+              for (var i = 0; i < holidayCalendar.length; i++) {
+                if (holidayCalendar[i].isWeekend) {
+                  risk += 2;
+                } else {
+                  risk += 4;
+                }
+              }
+            }
+          }
+        } else if (user && user.estado == 'SUSPENDIDO') {
+          risk += 50;
+        }
+      }
+    }
+
+    // CODE SMELL: Switch sin default
+    switch (loan?.estado) {
+      case 'ACTIVO':
+        risk += 1;
+        break;
+      case 'DEVUELTO':
+        risk -= 10;
+        break;
+    }
+
+    return risk;
   }
 }
