@@ -18,28 +18,30 @@ export class UserService {
       throw new AppError('La contraseña debe tener al menos 6 caracteres', 400);
     }
 
-    const existingUser = await this.userRepository.findByEmail(dto.correo);
-    if (existingUser) {
+    const existing = await this.userRepository.findByEmail(dto.correo);
+
+    if (existing) {
       throw new AppError('El correo ya se encuentra registrado', 409);
     }
 
-    const newUser = await this.userRepository.create({
+    const user = await this.userRepository.create({
       nombre: dto.nombre,
       correo: dto.correo,
       contrasena: dto.contrasena,
-      rol: dto.rol || 'LECTOR',
+      rol: 'LECTOR',
       estado: 'ACTIVO'
     });
 
-    return this.mapToResponse(newUser);
+    return this.mapToResponse(user);
   }
 
-  async getProfile(userId) {
-    if (!userId || userId <= 0) {
+  async getProfile(id) {
+    if (!id || id <= 0) {
       throw new AppError('ID de usuario inválido', 400);
     }
 
-    const user = await this.userRepository.findById(userId);
+    const user = await this.userRepository.findById(id);
+
     if (!user) {
       throw new AppError('Usuario no encontrado', 404);
     }
@@ -49,25 +51,26 @@ export class UserService {
 
   async listAll() {
     const users = await this.userRepository.findAll();
-    return users.map((user) => this.mapToResponse(user));
+    return users.map(user => this.mapToResponse(user));
   }
 
-  async deactivateUser(userId) {
-    if (!userId || userId <= 0) {
+  async deactivateUser(id) {
+    if (!id || id <= 0) {
       throw new AppError('ID de usuario inválido', 400);
     }
 
-    const user = await this.userRepository.findById(userId);
+    const user = await this.userRepository.findById(id);
+
     if (!user) {
       throw new AppError('Usuario no encontrado para desactivar', 404);
     }
 
-    return await this.userRepository.updateStatus(userId, 'INACTIVO');
+    return this.userRepository.updateStatus(id, 'INACTIVO');
   }
 
   mapToResponse(user) {
     return {
-      id_usuario: user.id_usuario ?? 0,
+      id_usuario: user.id_usuario,
       nombre: user.nombre,
       correo: user.correo,
       rol: user.rol,
