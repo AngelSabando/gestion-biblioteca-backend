@@ -52,6 +52,17 @@
     "no-unsafe-optional-chaining": "error", // Detecta usos de ?. que pueden provocar errores al operar con undefined.
 
 
+    //control de flujo y retornos 
+      "consistent-return": "error", // Detecta funciones que devuelven valores en algunas rutas y no en otras.
+    "array-callback-return": "error", // Detecta callbacks de métodos de arreglos que deberían devolver un valor y no lo hacen.
+    "no-return-assign": ["error", "always"], // Evita realizar asignaciones directamente dentro de una instrucción return.
+    "no-self-assign": "error", // Detecta asignaciones de una variable a sí misma.
+    "no-self-compare": "error", // Detecta comparaciones de una variable consigo misma.
+    "no-sequences": "error", // Evita el uso innecesario del operador coma para agrupar varias expresiones.
+    "no-unmodified-loop-condition": "error", // Detecta condiciones de bucle que no cambian dentro del propio bucle.
+    "no-lonely-if": "error", // Recomienda usar else if en lugar de colocar un if directamente dentro de else.
+    "yoda": "error", // Exige colocar primero la variable y después el valor en las comparaciones.
+
 
 
 
