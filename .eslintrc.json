@@ -34,6 +34,22 @@
     "no-delete-var": "error", // Impide intentar eliminar variables declaradas mediante delete.
     "no-label-var": "error", // Detecta etiquetas de control que tienen el mismo nombre que una variable del ámbito.
 
+    //prevención de errores y lógica
+    "no-dupe-keys": "error", // Detecta propiedades duplicadas en un mismo objeto.
+    "no-dupe-args": "error", // Detecta nombres de parámetros duplicados en funciones cuando no están permitidos.
+    "no-unreachable": "error", // Detecta instrucciones que nunca se ejecutarán, por ejemplo, después de return.
+    "no-unsafe-finally": "error", // Detecta instrucciones en finally que pueden anular un retorno o una excepción anterior.
+    "use-isnan": "error", // Exige comprobar correctamente los valores NaN.
+    "valid-typeof": "error", // Detecta comparaciones incorrectas con los resultados de typeof.
+    "no-loss-of-precision": "error", // Detecta números literales que pierden precisión al representarse en JavaScript.
+    "no-empty": ["error", { "allowEmptyCatch": false }], // Prohíbe bloques vacíos, incluidos los bloques catch vacíos.
+    "no-extra-boolean-cast": "error", // Detecta conversiones booleanas innecesarias en condiciones.
+    "no-extra-semi": "error", // Detecta puntos y coma adicionales que no son necesarios.
+    "no-sparse-arrays": "error", // Evita arreglos con posiciones vacías, como [1, , 3].
+    "no-template-curly-in-string": "error", // Detecta ${variable} dentro de cadenas normales donde no se interpola el valor.
+    "no-unexpected-multiline": "error", // Detecta saltos de línea que pueden alterar inesperadamente la interpretación del código.
+    "no-unreachable-loop": "error", // Detecta bucles cuyo cuerpo no puede repetirse debido a su estructura.
+    "no-unsafe-optional-chaining": "error", // Detecta usos de ?. que pueden provocar errores al operar con undefined.
 
 
 
