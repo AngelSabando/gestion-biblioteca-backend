@@ -68,11 +68,17 @@ if (estado === '1') {
   console.info('---------------------------------------------------------------\n');
 
 } else if (estado === '2') {
-  // Estado 2: Código vulnerable + Suite completa de pruebas activada (> 85% cobertura)
+  // Estado 2: Código vulnerable + Suite completa de pruebas agregadas (> 75% cobertura)
   copyModuleFiles('estado1');
 
+  // Incorporar los archivos de pruebas unitarias faltantes
+  copyFile('scripts/estados/estado2/tests/user.evaluation.spec.js', 'src/modules/users/tests/user.evaluation.spec.js');
+  copyFile('scripts/estados/estado2/tests/book.classification.spec.js', 'src/modules/books/tests/book.classification.spec.js');
+  copyFile('scripts/estados/estado2/tests/loan.risk.spec.js', 'src/modules/loans/tests/loan.risk.spec.js');
+  copyFile('scripts/estados/estado2/tests/penalty.collection.spec.js', 'src/modules/penalties/tests/penalty.collection.spec.js');
+
   console.info('[1/3] Código vulnerable mantenido en los 4 módulos.');
-  console.info('[2/3] Ejecutando suite completa de 39 pruebas unitarias Jest...');
+  console.info('[2/3] Ejecutando suite completa con 43 pruebas unitarias Jest...');
 
   try {
     execSync('npm test', { cwd: rootDir, stdio: 'inherit' });
@@ -82,8 +88,9 @@ if (estado === '1') {
 
   console.info('\n---------------------------------------------------------------');
   console.info(' [ESTADO 2 LISTO]');
-  console.info(' - Vulnerabilidades: Aún presentes.');
-  console.info(' - Cobertura generada: ALTA (>85% en coverage/lcov.info).');
+  console.info(' - Vulnerabilidades: 12 presentes (Security Rating D/E).');
+  console.info(' - Bugs: 9 presentes (Reliability Rating D).');
+  console.info(' - Cobertura generada: SALTO A >75% en coverage/lcov.info.');
   console.info('\n Siguiente paso:');
   console.info('   npm run sonar -- -Dsonar.projectVersion="1.1.0-con-pruebas"');
   console.info('---------------------------------------------------------------\n');
@@ -91,6 +98,18 @@ if (estado === '1') {
 } else if (estado === '3') {
   // Estado 3: Código limpio y seguro + Suite completa de pruebas (>94% cobertura)
   copyModuleFiles('estado3');
+
+  // Limpiar tests temporales del estado 2
+  const extraTests = [
+    'src/modules/users/tests/user.evaluation.spec.js',
+    'src/modules/books/tests/book.classification.spec.js',
+    'src/modules/loans/tests/loan.risk.spec.js',
+    'src/modules/penalties/tests/penalty.collection.spec.js'
+  ];
+  extraTests.forEach(t => {
+    const p = path.join(rootDir, t);
+    if (fs.existsSync(p)) fs.unlinkSync(p);
+  });
 
   console.info('[1/3] Archivos limpios y seguros restaurados (Sentencias preparadas, bcrypt/sha, Clean Code).');
   console.info('[2/3] Ejecutando suite completa de 39 pruebas unitarias...');
