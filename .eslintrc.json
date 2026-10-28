@@ -80,6 +80,15 @@
     "prefer-promise-reject-errors": "error", // Recomienda rechazar promesas con objetos Error en lugar de valores arbitrarios.
     "require-await": "error", // Detecta funciones async que no contienen ninguna expresión await.
     "no-return-await": "warn", // Advierte sobre el uso innecesario de return await en determinados contextos.
+    
+    //mantenibilidad , complejidad y calidad 
+    "no-nested-ternary": "error", // Evita colocar operadores ternarios dentro de otros operadores ternarios.
+    "no-unneeded-ternary": "error", // Detecta operadores ternarios innecesarios que pueden sustituirse por expresiones más sencillas.
+    "max-depth": ["warn", 4], // Advierte cuando las estructuras de control superan cuatro niveles de anidamiento.
+    "max-lines-per-function": ["warn", { "max": 80, "skipBlankLines": true, "skipComments": true }], // Advierte si una función supera 80 líneas, sin contar líneas vacías ni comentarios.
+    "max-params": ["warn", 4], // Advierte cuando una función tiene más de cuatro parámetros.
+    "max-nested-callbacks": ["warn", 3], // Advierte cuando hay más de tres niveles de callbacks anidados.
+    "complexity": ["warn", 10] // Advierte cuando la complejidad ciclomática de una función supera 10.
 
   }
 }
