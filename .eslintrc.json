@@ -63,8 +63,15 @@
     "no-lonely-if": "error", // Recomienda usar else if en lugar de colocar un if directamente dentro de else.
     "yoda": "error", // Exige colocar primero la variable y después el valor en las comparaciones.
 
-
-
+    //evita seguridad y malas prácticas
+    "no-eval": "error", // Prohíbe eval(), que ejecuta código contenido en una cadena.
+    "no-implied-eval": "error", // Evita pasar cadenas que se interpretan como código a funciones como setTimeout.
+    "no-param-reassign": ["error", { "props": false }], // Evita reasignar parámetros de funciones, pero permite modificar sus propiedades.
+    "no-throw-literal": "error", // Evita lanzar cadenas, números u otros valores en lugar de objetos de error.
+    "no-new-func": "error", // Prohíbe crear funciones dinámicamente mediante new Function().
+    "no-new-wrappers": "error", // Evita crear objetos envolventes innecesarios con new String, new Number o new Boolean.
+    "no-script-url": "error", // Detecta direcciones javascript: que pueden ejecutar código al navegar.
+    "no-proto": "error", // Evita acceder directamente a la propiedad especial __proto__.
 
     
   }
