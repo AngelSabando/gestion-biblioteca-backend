@@ -24,6 +24,21 @@
         "argsIgnorePattern": "^_",
         "varsIgnorePattern": "^_"
       }
-    ]
+    ],
+
+    "no-undef": "error", // Detecta el uso de variables o funciones que no han sido declaradas.
+    "no-redeclare": "error", // Detecta declaraciones repetidas de una variable en un mismo ámbito cuando no están permitidas.
+    "no-shadow": "error", // Detecta variables internas que ocultan otras variables de ámbitos exteriores.
+    "no-use-before-define": ["error", { "functions": false, "classes": true, "variables": true }], // Evita usar variables y clases antes de declararlas, pero permite usar funciones declaradas con function antes de su definición.
+    "no-undef-init": "error", // Evita inicializar variables explícitamente con undefined.
+    "no-delete-var": "error", // Impide intentar eliminar variables declaradas mediante delete.
+    "no-label-var": "error", // Detecta etiquetas de control que tienen el mismo nombre que una variable del ámbito.
+
+
+
+
+
+
+    
   }
 }

@@ -107,5 +107,5 @@ El reporte se guardará en `coverage/lcov.info` y en formato navegable HTML en `
 npm run lint
 
 # Corregir automáticamente problemas detectados
-npm run lint:fix
+npm run lint -- --fix
 ```
