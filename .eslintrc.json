@@ -73,6 +73,13 @@
     "no-script-url": "error", // Detecta direcciones javascript: que pueden ejecutar código al navegar.
     "no-proto": "error", // Evita acceder directamente a la propiedad especial __proto__.
 
-    
+    //tareas y manejo de resultados 
+    "no-async-promise-executor": "error", // Evita utilizar una función async como ejecutor de una promesa.
+    "no-await-in-loop": "warn", // Advierte sobre await dentro de bucles cuando las operaciones podrían ejecutarse en paralelo.
+    "no-promise-executor-return": "error", // Evita devolver valores desde el ejecutor de una promesa, porque ese retorno no establece su resultado.
+    "prefer-promise-reject-errors": "error", // Recomienda rechazar promesas con objetos Error en lugar de valores arbitrarios.
+    "require-await": "error", // Detecta funciones async que no contienen ninguna expresión await.
+    "no-return-await": "warn", // Advierte sobre el uso innecesario de return await en determinados contextos.
+
   }
 }
