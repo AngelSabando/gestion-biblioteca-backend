@@ -1,3 +1,4 @@
+
 import { AppError } from '../../../shared/errors/app-error.js';
 
 export class BookService {
@@ -15,11 +16,12 @@ export class BookService {
     }
 
     const existing = await this.bookRepository.findByIsbn(dto.isbn);
+
     if (existing) {
       throw new AppError('Ya existe un libro registrado con este ISBN', 409);
     }
 
-    return await this.bookRepository.create({
+    return this.bookRepository.create({
       titulo: dto.titulo,
       autor: dto.autor,
       isbn: dto.isbn,
@@ -38,6 +40,7 @@ export class BookService {
     }
 
     const book = await this.bookRepository.findById(id);
+
     if (!book) {
       throw new AppError('Libro no encontrado', 404);
     }
@@ -45,7 +48,7 @@ export class BookService {
     return book;
   }
 
-  async listBooks() {
-    return await this.bookRepository.findAll();
+  listBooks() {
+    return this.bookRepository.findAll();
   }
 }

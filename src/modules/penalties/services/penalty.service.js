@@ -5,14 +5,9 @@ export class PenaltyService {
   constructor(penaltyRepository) {
     this.penaltyRepository = penaltyRepository;
   }
-
-  // Validar identificadores numéricos positivos
-  // Acepta números y cadenas numéricas de las rutas HTTP.
+  
   isValidId(id) {
-    if (
-      typeof id !== 'number' &&
-      typeof id !== 'string'
-    ) {
+    if (typeof id !== 'number' && typeof id !== 'string') {
       return false;
     }
 
@@ -25,18 +20,38 @@ export class PenaltyService {
     return Number.isSafeInteger(numero) && numero > 0;
   }
 
-  async applyPenalty(dto) {
-    // Validar que lleguen los datos
+  validateAmount(value) {
+    if (
+      (typeof value !== 'number' && typeof value !== 'string') ||
+      (typeof value === 'string' && value.trim() === '')
+    ) {
+      throw new AppError(
+        'El monto de la penalización debe ser mayor a cero',
+        400
+      );
+    }
+
+    const monto = Number(value);
+
+    if (!Number.isFinite(monto) || monto <= 0) {
+      throw new AppError(
+        'El monto de la penalización debe ser mayor a cero',
+        400
+      );
+    }
+
+    return monto;
+  }
+
+  applyPenalty(dto) {
     if (!dto || typeof dto !== 'object' || Array.isArray(dto)) {
       throw new AppError('Datos de penalización inválidos', 400);
     }
 
-    // Validar ID de préstamo
     if (!this.isValidId(dto.id_prestamo)) {
       throw new AppError('ID de préstamo inválido', 400);
     }
 
-    // Validar motivo
     if (
       typeof dto.motivo !== 'string' ||
       dto.motivo.trim().length === 0
@@ -47,28 +62,10 @@ export class PenaltyService {
       );
     }
 
-    // Validar monto
-    const monto = Number(dto.monto);
-
-    if (
-      (typeof dto.monto !== 'number' &&
-       typeof dto.monto !== 'string') ||
-      (typeof dto.monto === 'string' &&
-       dto.monto.trim() === '') ||
-      !Number.isFinite(monto) ||
-      monto <= 0
-    ) {
-      throw new AppError(
-        'El monto de la penalización debe ser mayor a cero',
-        400
-      );
-    }
-
-    // Mantener fecha actual
+    const monto = this.validateAmount(dto.monto);
     const today = new Date().toISOString().split('T')[0];
 
-    // Mantener creación de multa pendiente
-    return await this.penaltyRepository.create({
+    return this.penaltyRepository.create({
       id_prestamo: Number(dto.id_prestamo),
       motivo: dto.motivo,
       monto: monto,
@@ -78,7 +75,6 @@ export class PenaltyService {
   }
 
   async updateStatus(penaltyId, status) {
-    // Validar ID de penalización
     if (!this.isValidId(penaltyId)) {
       throw new AppError(
         'ID de penalización inválido',
@@ -86,7 +82,6 @@ export class PenaltyService {
       );
     }
 
-    // Validar estado
     const estadosPermitidos = [
       'PENDIENTE',
       'PAGADO',
@@ -100,7 +95,6 @@ export class PenaltyService {
       );
     }
 
-    // Buscar penalización
     const penalty = await this.penaltyRepository.findById(
       penaltyId
     );
@@ -112,7 +106,6 @@ export class PenaltyService {
       );
     }
 
-    // Mantener restricción de pago duplicado
     if (penalty.estado_pago === 'PAGADO') {
       throw new AppError(
         'La penalización ya fue pagada previamente',
@@ -120,15 +113,13 @@ export class PenaltyService {
       );
     }
 
-    // Actualizar estado
-    return await this.penaltyRepository.updatePaymentStatus(
+    return this.penaltyRepository.updatePaymentStatus(
       penaltyId,
       status
     );
   }
 
-  async getPenaltiesByLoan(loanId) {
-    // Validar ID de préstamo
+  getPenaltiesByLoan(loanId) {
     if (!this.isValidId(loanId)) {
       throw new AppError(
         'ID de préstamo inválido',
@@ -136,7 +127,6 @@ export class PenaltyService {
       );
     }
 
-    // Consultar penalizaciones
-    return await this.penaltyRepository.findByLoan(loanId);
+    return this.penaltyRepository.findByLoan(loanId);
   }
 }
