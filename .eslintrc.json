@@ -53,7 +53,7 @@
 
 
     //control de flujo y retornos 
-      "consistent-return": "error", // Detecta funciones que devuelven valores en algunas rutas y no en otras.
+    "consistent-return": "error", // Detecta funciones que devuelven valores en algunas rutas y no en otras.
     "array-callback-return": "error", // Detecta callbacks de métodos de arreglos que deberían devolver un valor y no lo hacen.
     "no-return-assign": ["error", "always"], // Evita realizar asignaciones directamente dentro de una instrucción return.
     "no-self-assign": "error", // Detecta asignaciones de una variable a sí misma.
