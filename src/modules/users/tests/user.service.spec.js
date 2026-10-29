@@ -1,3 +1,4 @@
+
 import { jest } from '@jest/globals';
 
 import { UserService } from '../services/user.service.js';
@@ -42,7 +43,10 @@ describe('UserService Unit Tests', () => {
 
       const result = await userService.register(dto);
 
-      expect(mockUserRepository.findByEmail).toHaveBeenCalledWith(dto.correo);
+      expect(mockUserRepository.findByEmail).toHaveBeenCalledWith(
+        dto.correo
+      );
+
       expect(mockUserRepository.create).toHaveBeenCalledWith({
         nombre: dto.nombre,
         correo: dto.correo,
@@ -50,6 +54,7 @@ describe('UserService Unit Tests', () => {
         rol: 'LECTOR',
         estado: 'ACTIVO'
       });
+
       expect(result.id_usuario).toBe(1);
       expect(result.correo).toBe(dto.correo);
     });
@@ -61,8 +66,13 @@ describe('UserService Unit Tests', () => {
         contrasena: 'clave123'
       };
 
-      await expect(userService.register(dto)).rejects.toThrow(AppError);
-      await expect(userService.register(dto)).rejects.toThrow('Todos los campos son obligatorios');
+      await expect(userService.register(dto)).rejects.toThrow(
+        AppError
+      );
+
+      await expect(userService.register(dto)).rejects.toThrow(
+        'Todos los campos son obligatorios'
+      );
     });
 
     it('debe lanzar AppError si el formato de correo no contiene @', async () => {
@@ -72,7 +82,9 @@ describe('UserService Unit Tests', () => {
         contrasena: 'clave123'
       };
 
-      await expect(userService.register(dto)).rejects.toThrow('El formato de correo es inválido');
+      await expect(userService.register(dto)).rejects.toThrow(
+        'El formato de correo es inválido'
+      );
     });
 
     it('debe lanzar AppError si la contraseña tiene menos de 6 caracteres', async () => {
@@ -103,8 +115,13 @@ describe('UserService Unit Tests', () => {
         estado: 'ACTIVO'
       });
 
-      await expect(userService.register(dto)).rejects.toThrow(AppError);
-      await expect(userService.register(dto)).rejects.toThrow('El correo ya se encuentra registrado');
+      await expect(userService.register(dto)).rejects.toThrow(
+        AppError
+      );
+
+      await expect(userService.register(dto)).rejects.toThrow(
+        'El correo ya se encuentra registrado'
+      );
     });
   });
 
@@ -129,13 +146,17 @@ describe('UserService Unit Tests', () => {
     });
 
     it('debe lanzar AppError si el id_usuario es inválido (<= 0)', async () => {
-      await expect(userService.getProfile(0)).rejects.toThrow('ID de usuario inválido');
+      await expect(
+        userService.getProfile(0)
+      ).rejects.toThrow('ID de usuario inválido');
     });
 
     it('debe lanzar AppError 404 si el usuario no existe', async () => {
       mockUserRepository.findById.mockResolvedValue(null);
 
-      await expect(userService.getProfile(999)).rejects.toThrow('Usuario no encontrado');
+      await expect(
+        userService.getProfile(999)
+      ).rejects.toThrow('Usuario no encontrado');
     });
   });
 
@@ -178,13 +199,18 @@ describe('UserService Unit Tests', () => {
       const result = await userService.deactivateUser(3);
 
       expect(result).toBe(true);
-      expect(mockUserRepository.updateStatus).toHaveBeenCalledWith(3, 'INACTIVO');
+
+      expect(
+        mockUserRepository.updateStatus
+      ).toHaveBeenCalledWith(3, 'INACTIVO');
     });
 
     it('debe lanzar error al desactivar si el usuario no existe', async () => {
       mockUserRepository.findById.mockResolvedValue(null);
 
-      await expect(userService.deactivateUser(44)).rejects.toThrow(
+      await expect(
+        userService.deactivateUser(44)
+      ).rejects.toThrow(
         'Usuario no encontrado para desactivar'
       );
     });
