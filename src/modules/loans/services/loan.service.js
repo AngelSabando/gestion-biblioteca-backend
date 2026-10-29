@@ -1,4 +1,3 @@
-
 import { AppError } from '../../../shared/errors/app-error.js';
 
 export class LoanService {
@@ -6,7 +5,7 @@ export class LoanService {
     this.loanRepository = loanRepository;
   }
 
-  registerLoan(dto) {
+  async registerLoan(dto) {
     if (!dto.id_usuario || dto.id_usuario <= 0) {
       throw new AppError('ID de usuario inválido', 400);
     }
@@ -24,12 +23,14 @@ export class LoanService {
     dueDate.setDate(dueDate.getDate() + days);
     const formattedDueDate = dueDate.toISOString().split('T')[0];
 
-    return this.loanRepository.create({
+    const result = await this.loanRepository.create({
       id_usuario: dto.id_usuario,
       id_libro: dto.id_libro,
       fecha_devolucion_prevista: formattedDueDate,
       estado: 'ACTIVO'
     });
+
+    return result;
   }
 
   async returnBook(loanId) {
@@ -51,19 +52,24 @@ export class LoanService {
     }
 
     const today = new Date().toISOString().split('T')[0];
+    const result = await this.loanRepository.returnLoan(loanId, today);
 
-    return this.loanRepository.returnLoan(loanId, today);
+    return result;
   }
 
-  getLoansByUser(userId) {
+  async getLoansByUser(userId) {
     if (!userId || userId <= 0) {
       throw new AppError('ID de usuario inválido', 400);
     }
 
-    return this.loanRepository.findByUser(userId);
+    const loans = await this.loanRepository.findByUser(userId);
+
+    return loans;
   }
 
-  checkOverdueLoans() {
-    return this.loanRepository.findOverdueLoans();
+  async checkOverdueLoans() {
+    const overdueLoans = await this.loanRepository.findOverdueLoans();
+
+    return overdueLoans;
   }
 }
