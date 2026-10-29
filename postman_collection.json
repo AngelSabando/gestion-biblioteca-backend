@@ -111,7 +111,21 @@
               "path": ["books"]
             },
             "description": "Retorna el catálogo completo con licencias disponibles y totales."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('El catálogo devuelve una lista', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Obtener Libro por ID",
@@ -124,7 +138,20 @@
               "path": ["books", "1"]
             },
             "description": "Consulta el detalle y disponibilidad de un libro por su ID."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('El libro solicitado existe', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Registrar Nuevo Libro",
