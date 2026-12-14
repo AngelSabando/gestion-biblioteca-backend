@@ -3,11 +3,842 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistema de Gestión de Biblioteca Digital</title>
+  <title>Biblioteca Digital — Panel de Gestión</title>
+  <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
-  <main id="app">
-    <h1>Sistema de Gestión de Biblioteca Digital</h1>
-  </main>
+  <div class="app-shell" data-testid="app-shell">
+    <!-- Barra lateral de navegación -->
+    <aside class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">BD</div>
+        <div>
+          <h1 class="brand-title">Biblioteca Digital</h1>
+          <p class="brand-subtitle">Gestión y Pruebas UI</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" data-testid="main-nav">
+        <a href="#dashboard" class="nav-link active" data-view="dashboard" data-testid="nav-dashboard">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>Resumen</span>
+        </a>
+        <a href="#users" class="nav-link" data-view="users" data-testid="nav-users">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>Usuarios</span>
+        </a>
+        <a href="#books" class="nav-link" data-view="books" data-testid="nav-books">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>Libros</span>
+        </a>
+        <a href="#loans" class="nav-link" data-view="loans" data-testid="nav-loans">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>Préstamos</span>
+        </a>
+        <a href="#penalties" class="nav-link" data-view="penalties" data-testid="nav-penalties">
+          <span class="nav-dot" aria-hidden="true"></span>
+          <span>Penalizaciones</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="api-status-box">
+          <span class="api-status-label">Estado API</span>
+          <span id="api-status-badge" class="badge badge-neutral" data-testid="api-status-badge">
+            Verificando...
+          </span>
+        </div>
+        <button
+          type="button"
+          id="btn-check-health"
+          class="btn btn-secondary btn-sm btn-block"
+          data-testid="btn-check-health"
+        >
+          Comprobar conexión
+        </button>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main-content" id="main-content">
+      <!-- VISTA: RESUMEN / DASHBOARD -->
+      <section id="view-dashboard" class="view active" data-view-panel="dashboard" data-testid="view-dashboard">
+        <header class="view-header">
+          <div>
+            <h2>Panel General</h2>
+            <p class="view-subtitle">Resumen en tiempo real de los 4 módulos de la biblioteca digital.</p>
+          </div>
+          <div class="view-actions">
+            <button
+              type="button"
+              id="btn-refresh-dashboard"
+              class="btn btn-primary"
+              data-testid="btn-refresh-dashboard"
+            >
+              Actualizar resumen
+            </button>
+          </div>
+        </header>
+
+        <div class="kpi-grid">
+          <article class="kpi-card" data-testid="card-kpi-users">
+            <span class="kpi-label">Usuarios Registrados</span>
+            <strong class="kpi-value" id="kpi-users-total" data-testid="kpi-users-total">—</strong>
+            <span class="kpi-meta" id="kpi-users-active" data-testid="kpi-users-active">Activos: —</span>
+          </article>
+
+          <article class="kpi-card" data-testid="card-kpi-books">
+            <span class="kpi-label">Libros en Catálogo</span>
+            <strong class="kpi-value" id="kpi-books-total" data-testid="kpi-books-total">—</strong>
+            <span class="kpi-meta" id="kpi-books-licenses" data-testid="kpi-books-licenses">Licencias disp.: —</span>
+          </article>
+
+          <article class="kpi-card kpi-card-warning" data-testid="card-kpi-overdue">
+            <span class="kpi-label">Préstamos Vencidos</span>
+            <strong class="kpi-value" id="kpi-loans-overdue" data-testid="kpi-loans-overdue">—</strong>
+            <span class="kpi-meta">Requieren seguimiento o multa</span>
+          </article>
+
+          <article class="kpi-card" data-testid="card-kpi-api">
+            <span class="kpi-label">Servidor Backend</span>
+            <strong class="kpi-value kpi-value-sm" id="kpi-api-status" data-testid="kpi-api-status">—</strong>
+            <span class="kpi-meta" id="kpi-api-timestamp" data-testid="kpi-api-timestamp">Sin verificar</span>
+          </article>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Accesos Rápidos</h3>
+            <span class="text-muted">Navegación directa a los flujos principales</span>
+          </div>
+          <div class="quick-actions" data-testid="dashboard-quick-actions">
+            <button type="button" class="btn btn-outline" data-goto="users" data-testid="quick-goto-users">
+              Gestionar Usuarios
+            </button>
+            <button type="button" class="btn btn-outline" data-goto="books" data-testid="quick-goto-books">
+              Explorar Catálogo
+            </button>
+            <button type="button" class="btn btn-outline" data-goto="loans" data-testid="quick-goto-loans">
+              Registrar Préstamo
+            </button>
+            <button type="button" class="btn btn-outline" data-goto="penalties" data-testid="quick-goto-penalties">
+              Administrar Penalizaciones
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Préstamos en Mora Recientes</h3>
+            <button type="button" class="btn btn-secondary btn-sm" data-goto="loans" data-testid="dashboard-goto-overdue">
+              Ir a Préstamos
+            </button>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table" data-testid="dashboard-overdue-table">
+              <thead>
+                <tr>
+                  <th>ID Préstamo</th>
+                  <th>ID Usuario</th>
+                  <th>ID Libro</th>
+                  <th>Devolución Prevista</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-overdue-tbody" data-testid="dashboard-overdue-tbody">
+                <tr>
+                  <td colspan="5" class="table-empty">Cargando información...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: USUARIOS -->
+      <section id="view-users" class="view" data-view-panel="users" data-testid="view-users" hidden>
+        <header class="view-header">
+          <div>
+            <h2>Gestión de Usuarios</h2>
+            <p class="view-subtitle">Registro, consulta por ID, listado y desactivación de usuarios.</p>
+          </div>
+          <div class="view-actions">
+            <button type="button" id="btn-reload-users" class="btn btn-secondary" data-testid="btn-reload-users">
+              Recargar lista
+            </button>
+          </div>
+        </header>
+
+        <div class="grid-two-cols">
+          <!-- Formulario registro de usuario -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Registrar Nuevo Usuario</h3>
+              <span class="badge badge-info">POST /users/register</span>
+            </div>
+            <form id="form-user-register" class="form" data-testid="form-user-register" novalidate>
+              <div class="form-group">
+                <label for="user-nombre">Nombre completo *</label>
+                <input
+                  type="text"
+                  id="user-nombre"
+                  name="nombre"
+                  placeholder="Ej. Laura Mendoza"
+                  data-testid="input-user-nombre"
+                  required
+                />
+                <span class="field-error" id="error-user-nombre" data-testid="error-user-nombre"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="user-correo">Correo electrónico *</label>
+                <input
+                  type="email"
+                  id="user-correo"
+                  name="correo"
+                  placeholder="Ej. laura.mendoza@universidad.edu.ec"
+                  data-testid="input-user-correo"
+                  required
+                />
+                <span class="field-error" id="error-user-correo" data-testid="error-user-correo"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="user-contrasena">Contraseña (mínimo 6 caracteres) *</label>
+                <input
+                  type="password"
+                  id="user-contrasena"
+                  name="contrasena"
+                  placeholder="Mínimo 6 caracteres"
+                  data-testid="input-user-contrasena"
+                  required
+                />
+                <span class="field-error" id="error-user-contrasena" data-testid="error-user-contrasena"></span>
+              </div>
+
+              <div id="user-form-feedback" class="form-feedback" data-testid="user-form-feedback" hidden></div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btn-submit-user" data-testid="btn-submit-user">
+                  Registrar usuario
+                </button>
+                <button type="reset" class="btn btn-secondary" id="btn-reset-user" data-testid="btn-reset-user">
+                  Limpiar
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Consulta de perfil por ID -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Consultar Perfil por ID</h3>
+              <span class="badge badge-info">GET /users/:id</span>
+            </div>
+            <form id="form-user-lookup" class="form-inline" data-testid="form-user-lookup" novalidate>
+              <div class="form-group flex-1">
+                <label for="user-lookup-id">ID de usuario</label>
+                <input
+                  type="number"
+                  id="user-lookup-id"
+                  name="id"
+                  placeholder="Ej. 1"
+                  data-testid="input-user-lookup-id"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary" id="btn-lookup-user" data-testid="btn-lookup-user">
+                Buscar perfil
+              </button>
+            </form>
+            <div id="user-lookup-result" class="lookup-result" data-testid="user-lookup-result">
+              <p class="text-muted">Ingresa un ID para consultar el detalle de un usuario.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de usuarios -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Directorio de Usuarios</h3>
+            <span class="text-muted" id="users-count" data-testid="users-count">0 registros</span>
+          </div>
+
+          <div class="filter-bar">
+            <input
+              type="search"
+              id="filter-users-search"
+              class="filter-input"
+              placeholder="Buscar por nombre o correo..."
+              aria-label="Buscar usuarios por nombre o correo"
+              data-testid="filter-users-search"
+            />
+            <select
+              id="filter-users-role"
+              class="filter-select"
+              aria-label="Filtrar usuarios por rol"
+              data-testid="filter-users-role"
+            >
+              <option value="">Todos los roles</option>
+              <option value="ADMIN">ADMIN</option>
+              <option value="BIBLIOTECARIO">BIBLIOTECARIO</option>
+              <option value="LECTOR">LECTOR</option>
+            </select>
+            <select
+              id="filter-users-status"
+              class="filter-select"
+              aria-label="Filtrar usuarios por estado"
+              data-testid="filter-users-status"
+            >
+              <option value="">Todos los estados</option>
+              <option value="ACTIVO">ACTIVO</option>
+              <option value="INACTIVO">INACTIVO</option>
+              <option value="SUSPENDIDO">SUSPENDIDO</option>
+            </select>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table" data-testid="users-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Correo</th>
+                  <th>Rol</th>
+                  <th>Estado</th>
+                  <th>Fecha Registro</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody" data-testid="users-tbody">
+                <tr>
+                  <td colspan="7" class="table-empty">Cargando usuarios...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: LIBROS -->
+      <section id="view-books" class="view" data-view-panel="books" data-testid="view-books" hidden>
+        <header class="view-header">
+          <div>
+            <h2>Catálogo de Libros</h2>
+            <p class="view-subtitle">Registro de ejemplares digitales, control de licencias y búsqueda por ID.</p>
+          </div>
+          <div class="view-actions">
+            <button type="button" id="btn-reload-books" class="btn btn-secondary" data-testid="btn-reload-books">
+              Recargar catálogo
+            </button>
+          </div>
+        </header>
+
+        <div class="grid-two-cols">
+          <!-- Formulario registro de libro -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Registrar Nuevo Libro</h3>
+              <span class="badge badge-info">POST /books</span>
+            </div>
+            <form id="form-book-create" class="form" data-testid="form-book-create" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="book-titulo">Título *</label>
+                  <input
+                    type="text"
+                    id="book-titulo"
+                    name="titulo"
+                    placeholder="Ej. Arquitectura Limpia"
+                    data-testid="input-book-titulo"
+                    required
+                  />
+                  <span class="field-error" id="error-book-titulo" data-testid="error-book-titulo"></span>
+                </div>
+                <div class="form-group">
+                  <label for="book-autor">Autor *</label>
+                  <input
+                    type="text"
+                    id="book-autor"
+                    name="autor"
+                    placeholder="Ej. Robert C. Martin"
+                    data-testid="input-book-autor"
+                    required
+                  />
+                  <span class="field-error" id="error-book-autor" data-testid="error-book-autor"></span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="book-isbn">ISBN *</label>
+                  <input
+                    type="text"
+                    id="book-isbn"
+                    name="isbn"
+                    placeholder="Ej. 978-0134494166"
+                    data-testid="input-book-isbn"
+                    required
+                  />
+                  <span class="field-error" id="error-book-isbn" data-testid="error-book-isbn"></span>
+                </div>
+                <div class="form-group">
+                  <label for="book-categoria">Categoría *</label>
+                  <input
+                    type="text"
+                    id="book-categoria"
+                    name="categoria"
+                    placeholder="Ej. Ingeniería de Software"
+                    data-testid="input-book-categoria"
+                    required
+                  />
+                  <span class="field-error" id="error-book-categoria" data-testid="error-book-categoria"></span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="book-licencias">Licencias totales *</label>
+                  <input
+                    type="number"
+                    id="book-licencias"
+                    name="licencias_totales"
+                    min="1"
+                    value="1"
+                    data-testid="input-book-licencias"
+                    required
+                  />
+                  <span class="field-error" id="error-book-licencias" data-testid="error-book-licencias"></span>
+                </div>
+                <div class="form-group">
+                  <label for="book-archivo-url">URL del archivo (opcional)</label>
+                  <input
+                    type="url"
+                    id="book-archivo-url"
+                    name="archivo_url"
+                    placeholder="https://biblioteca.local/libro.pdf"
+                    data-testid="input-book-archivo-url"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="book-descripcion">Descripción (opcional)</label>
+                <textarea
+                  id="book-descripcion"
+                  name="descripcion"
+                  rows="2"
+                  placeholder="Resumen breve del contenido..."
+                  data-testid="input-book-descripcion"
+                ></textarea>
+              </div>
+
+              <div id="book-form-feedback" class="form-feedback" data-testid="book-form-feedback" hidden></div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btn-submit-book" data-testid="btn-submit-book">
+                  Guardar libro
+                </button>
+                <button type="reset" class="btn btn-secondary" id="btn-reset-book" data-testid="btn-reset-book">
+                  Limpiar
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Consulta de libro por ID -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Consultar Libro por ID</h3>
+              <span class="badge badge-info">GET /books/:id</span>
+            </div>
+            <form id="form-book-lookup" class="form-inline" data-testid="form-book-lookup" novalidate>
+              <div class="form-group flex-1">
+                <label for="book-lookup-id">ID de libro</label>
+                <input
+                  type="number"
+                  id="book-lookup-id"
+                  name="id"
+                  placeholder="Ej. 1"
+                  data-testid="input-book-lookup-id"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary" id="btn-lookup-book" data-testid="btn-lookup-book">
+                Buscar libro
+              </button>
+            </form>
+            <div id="book-lookup-result" class="lookup-result" data-testid="book-lookup-result">
+              <p class="text-muted">Ingresa un ID para ver el detalle completo de un libro.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de libros -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Libros Disponibles</h3>
+            <span class="text-muted" id="books-count" data-testid="books-count">0 registros</span>
+          </div>
+
+          <div class="filter-bar">
+            <input
+              type="search"
+              id="filter-books-search"
+              class="filter-input"
+              placeholder="Buscar por título, autor, ISBN o categoría..."
+              aria-label="Buscar libros"
+              data-testid="filter-books-search"
+            />
+            <select
+              id="filter-books-status"
+              class="filter-select"
+              aria-label="Filtrar libros por estado"
+              data-testid="filter-books-status"
+            >
+              <option value="">Todos los estados</option>
+              <option value="DISPONIBLE">DISPONIBLE</option>
+              <option value="AGOTADO">AGOTADO</option>
+              <option value="DESCATALOGADO">DESCATALOGADO</option>
+            </select>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table" data-testid="books-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Título</th>
+                  <th>Autor</th>
+                  <th>ISBN</th>
+                  <th>Categoría</th>
+                  <th>Licencias</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="books-tbody" data-testid="books-tbody">
+                <tr>
+                  <td colspan="8" class="table-empty">Cargando catálogo...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: PRÉSTAMOS -->
+      <section id="view-loans" class="view" data-view-panel="loans" data-testid="view-loans" hidden>
+        <header class="view-header">
+          <div>
+            <h2>Gestión de Préstamos</h2>
+            <p class="view-subtitle">Registro de entregas, devoluciones, consulta por lector y control de mora.</p>
+          </div>
+          <div class="view-actions">
+            <button type="button" id="btn-reload-overdue" class="btn btn-secondary" data-testid="btn-reload-overdue">
+              Actualizar vencidos
+            </button>
+          </div>
+        </header>
+
+        <div class="grid-two-cols">
+          <!-- Formulario registrar préstamo -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Registrar Préstamo</h3>
+              <span class="badge badge-info">POST /loans</span>
+            </div>
+            <form id="form-loan-create" class="form" data-testid="form-loan-create" novalidate>
+              <div class="form-group">
+                <label for="select-loan-user">Seleccionar usuario (atajo)</label>
+                <select id="select-loan-user" data-testid="select-loan-user">
+                  <option value="">-- Selecciona un usuario o escribe el ID abajo --</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="loan-user-id">ID de Usuario *</label>
+                  <input
+                    type="number"
+                    id="loan-user-id"
+                    name="id_usuario"
+                    placeholder="Ej. 3"
+                    data-testid="input-loan-user-id"
+                    required
+                  />
+                  <span class="field-error" id="error-loan-user-id" data-testid="error-loan-user-id"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="loan-book-id">ID de Libro *</label>
+                  <input
+                    type="number"
+                    id="loan-book-id"
+                    name="id_libro"
+                    placeholder="Ej. 1"
+                    data-testid="input-loan-book-id"
+                    required
+                  />
+                  <span class="field-error" id="error-loan-book-id" data-testid="error-loan-book-id"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="select-loan-book">Seleccionar libro (atajo)</label>
+                <select id="select-loan-book" data-testid="select-loan-book">
+                  <option value="">-- Selecciona un libro o escribe el ID arriba --</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="loan-days">Días de préstamo (por defecto 7)</label>
+                <input
+                  type="number"
+                  id="loan-days"
+                  name="dias_prestamo"
+                  value="7"
+                  min="1"
+                  data-testid="input-loan-days"
+                />
+              </div>
+
+              <div id="loan-form-feedback" class="form-feedback" data-testid="loan-form-feedback" hidden></div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btn-submit-loan" data-testid="btn-submit-loan">
+                  Registrar préstamo
+                </button>
+                <button type="reset" class="btn btn-secondary" id="btn-reset-loan" data-testid="btn-reset-loan">
+                  Limpiar
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Consultar préstamos por usuario -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Préstamos por Usuario</h3>
+              <span class="badge badge-info">GET /loans/user/:userId</span>
+            </div>
+            <form id="form-loans-by-user" class="form" data-testid="form-loans-by-user" novalidate>
+              <div class="form-group">
+                <label for="select-loans-search-user">Usuario registrado (atajo)</label>
+                <select id="select-loans-search-user" data-testid="select-loans-search-user">
+                  <option value="">-- Selecciona un usuario --</option>
+                </select>
+              </div>
+              <div class="form-inline">
+                <div class="form-group flex-1">
+                  <label for="loans-search-user-id">ID de Usuario</label>
+                  <input
+                    type="number"
+                    id="loans-search-user-id"
+                    name="userId"
+                    placeholder="Ej. 3"
+                    data-testid="input-loans-search-user-id"
+                  />
+                </div>
+                <button type="submit" class="btn btn-primary" id="btn-search-user-loans" data-testid="btn-search-user-loans">
+                  Consultar
+                </button>
+              </div>
+            </form>
+
+            <div class="table-wrapper mt-md">
+              <table class="data-table" data-testid="user-loans-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Libro</th>
+                    <th>Prevista</th>
+                    <th>Devolución</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="user-loans-tbody" data-testid="user-loans-tbody">
+                  <tr>
+                    <td colspan="6" class="table-empty">Consulta un ID de usuario para ver sus préstamos.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Préstamos vencidos -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Préstamos Vencidos (En Mora)</h3>
+            <span class="badge badge-warning" id="overdue-count-badge" data-testid="overdue-count-badge">0 vencidos</span>
+          </div>
+          <div class="table-wrapper">
+            <table class="data-table" data-testid="overdue-loans-table">
+              <thead>
+                <tr>
+                  <th>ID Préstamo</th>
+                  <th>ID Usuario</th>
+                  <th>ID Libro</th>
+                  <th>Fecha Préstamo</th>
+                  <th>Devolución Prevista</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="overdue-loans-tbody" data-testid="overdue-loans-tbody">
+                <tr>
+                  <td colspan="7" class="table-empty">Cargando préstamos vencidos...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: PENALIZACIONES -->
+      <section id="view-penalties" class="view" data-view-panel="penalties" data-testid="view-penalties" hidden>
+        <header class="view-header">
+          <div>
+            <h2>Gestión de Penalizaciones</h2>
+            <p class="view-subtitle">Aplicación de multas por mora o daños y actualización de estado de pago.</p>
+          </div>
+        </header>
+
+        <div class="grid-two-cols">
+          <!-- Formulario aplicar penalización -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Aplicar Nueva Penalización</h3>
+              <span class="badge badge-info">POST /penalties</span>
+            </div>
+            <form id="form-penalty-create" class="form" data-testid="form-penalty-create" novalidate>
+              <div class="form-group">
+                <label for="penalty-loan-id">ID de Préstamo *</label>
+                <input
+                  type="number"
+                  id="penalty-loan-id"
+                  name="id_prestamo"
+                  placeholder="Ej. 3"
+                  data-testid="input-penalty-loan-id"
+                  required
+                />
+                <span class="field-error" id="error-penalty-loan-id" data-testid="error-penalty-loan-id"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="penalty-motivo">Motivo *</label>
+                <textarea
+                  id="penalty-motivo"
+                  name="motivo"
+                  rows="3"
+                  placeholder="Ej. Retraso de 10 días en la devolución del ejemplar"
+                  data-testid="input-penalty-motivo"
+                  required
+                ></textarea>
+                <span class="field-error" id="error-penalty-motivo" data-testid="error-penalty-motivo"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="penalty-monto">Monto (USD) *</label>
+                <input
+                  type="number"
+                  id="penalty-monto"
+                  name="monto"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="Ej. 5.00"
+                  data-testid="input-penalty-monto"
+                  required
+                />
+                <span class="field-error" id="error-penalty-monto" data-testid="error-penalty-monto"></span>
+              </div>
+
+              <div id="penalty-form-feedback" class="form-feedback" data-testid="penalty-form-feedback" hidden></div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="btn-submit-penalty" data-testid="btn-submit-penalty">
+                  Aplicar penalización
+                </button>
+                <button type="reset" class="btn btn-secondary" id="btn-reset-penalty" data-testid="btn-reset-penalty">
+                  Limpiar
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Consultar penalizaciones por préstamo -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Penalizaciones por Préstamo</h3>
+              <span class="badge badge-info">GET /penalties/loan/:loanId</span>
+            </div>
+            <form id="form-penalties-by-loan" class="form-inline" data-testid="form-penalties-by-loan" novalidate>
+              <div class="form-group flex-1">
+                <label for="penalties-search-loan-id">ID de Préstamo</label>
+                <input
+                  type="number"
+                  id="penalties-search-loan-id"
+                  name="loanId"
+                  placeholder="Ej. 3"
+                  data-testid="input-penalties-search-loan-id"
+                />
+              </div>
+              <button type="submit" class="btn btn-primary" id="btn-search-loan-penalties" data-testid="btn-search-loan-penalties">
+                Consultar multas
+              </button>
+            </form>
+
+            <div class="table-wrapper mt-md">
+              <table class="data-table" data-testid="penalties-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Motivo</th>
+                    <th>Monto</th>
+                    <th>Fecha</th>
+                    <th>Estado Pago</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="penalties-tbody" data-testid="penalties-tbody">
+                  <tr>
+                    <td colspan="6" class="table-empty">Consulta un ID de préstamo para ver sus penalizaciones.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Contenedor de notificaciones Toast -->
+  <div
+    id="toast-container"
+    class="toast-container"
+    aria-live="polite"
+    aria-atomic="true"
+    data-testid="toast-container"
+  ></div>
+
+  <!-- Modal reutilizable para detalles y confirmaciones -->
+  <div id="app-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" data-testid="app-modal" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-title" data-testid="modal-title">Detalle</h3>
+        <button type="button" class="modal-close-btn" id="modal-close" aria-label="Cerrar" data-testid="modal-close">
+          &times;
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body" data-testid="modal-body"></div>
+      <div id="modal-footer" class="modal-footer" data-testid="modal-footer">
+        <button type="button" class="btn btn-secondary" id="modal-cancel" data-testid="modal-cancel">Cerrar</button>
+        <button type="button" class="btn btn-primary" id="modal-confirm" data-testid="modal-confirm" hidden>Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
 </body>
 </html>
