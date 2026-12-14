@@ -66,7 +66,25 @@ mysql -u root -p < database/init.sql
 ```bash
 npm run dev
 ```
-El servidor arrancará en: `http://localhost:3000/api/v1`
+El servidor arrancará en:
+- **Interfaz Frontend (UI):** `http://localhost:3000/`
+- **API REST v1:** `http://localhost:3000/api/v1`
+
+---
+
+## 🖥️ Interfaz Frontend para Pruebas de UI
+
+El servidor Express sirve automáticamente una interfaz web básica y modular desde la carpeta `public/`, diseñada para facilitar pruebas manuales y automatizadas de interfaz (Playwright, Cypress, Selenium, etc.).
+
+### Módulos disponibles en la UI
+- **Resumen (`#dashboard`):** Verificación de estado `/api/v1/health`, indicadores KPI y tabla de préstamos en mora.
+- **Usuarios (`#users`):** Registro con validación, búsqueda de perfil por ID, filtros por búsqueda/rol/estado y desactivación con modal de confirmación.
+- **Libros (`#books`):** Registro de libros, búsqueda de detalle por ID, filtros por texto/estado y visualización de licencias.
+- **Préstamos (`#loans`):** Registro de préstamos con selectores rápidos de usuarios/libros, consulta por usuario, listado de vencidos y devolución de ejemplares.
+- **Penalizaciones (`#penalties`):** Registro de multas por préstamo, consulta por ID de préstamo y cambio de estado (`PAGADO` / `CONDONADO`).
+
+### Convenciones para pruebas de interfaz
+Todos los elementos interactivos, formularios, mensajes de error, alertas toast, modales y filas de tabla incluyen atributos estables `id` y `data-testid` (por ejemplo: `nav-users`, `form-user-register`, `input-user-nombre`, `btn-submit-user`, `user-form-feedback`, `users-table`, `toast`, `app-modal`, `modal-confirm`).
 
 ---
 
