@@ -1,11 +1,13 @@
 import { api } from './api.js';
 import { initDashboard, loadDashboard } from './modules/dashboard.js';
+import { initUsers, loadUsers } from './modules/users.js';
 import { initModal, showToast } from './ui.js';
 
 const VALID_VIEWS = ['dashboard', 'users', 'books', 'loans', 'penalties'];
 
 const viewLoaders = {
-  dashboard: () => loadDashboard({ silent: true })
+  dashboard: () => loadDashboard({ silent: true }),
+  users: () => loadUsers({ silent: true })
 };
 
 export function registerViewLoader(viewName, loaderFn) {
@@ -96,6 +98,7 @@ function bindNavigation() {
 function bootstrap() {
   initModal();
   initDashboard();
+  initUsers();
   bindNavigation();
   checkApiHealth({ notify: false });
 
