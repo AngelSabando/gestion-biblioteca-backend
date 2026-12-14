@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { initBooks, loadBooks } from './modules/books.js';
 import { initDashboard, loadDashboard } from './modules/dashboard.js';
 import { initUsers, loadUsers } from './modules/users.js';
 import { initModal, showToast } from './ui.js';
@@ -7,7 +8,8 @@ const VALID_VIEWS = ['dashboard', 'users', 'books', 'loans', 'penalties'];
 
 const viewLoaders = {
   dashboard: () => loadDashboard({ silent: true }),
-  users: () => loadUsers({ silent: true })
+  users: () => loadUsers({ silent: true }),
+  books: () => loadBooks({ silent: true })
 };
 
 export function registerViewLoader(viewName, loaderFn) {
@@ -99,6 +101,7 @@ function bootstrap() {
   initModal();
   initDashboard();
   initUsers();
+  initBooks();
   bindNavigation();
   checkApiHealth({ notify: false });
 
