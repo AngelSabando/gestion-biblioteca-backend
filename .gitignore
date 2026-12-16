@@ -8,6 +8,10 @@ build/
 # Reportes de cobertura y pruebas
 coverage/
 .nyc_output/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
 
 # SonarQube cache
 .scannerwork/
