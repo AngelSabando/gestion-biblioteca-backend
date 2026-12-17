@@ -53,6 +53,61 @@ describe('LoanService Unit Tests', () => {
         loanService.registerLoan({ id_usuario: 1, id_libro: 0 })
       ).rejects.toThrow('ID de libro inválido');
     });
+
+    it('debe lanzar AppError si el payload no es un objeto válido', async () => {
+      await expect(loanService.registerLoan(null)).rejects.toThrow('Datos de préstamo inválidos');
+    });
+
+    it('debe lanzar AppError si dias_prestamo es string o supera el límite permitido', async () => {
+      await expect(
+        loanService.registerLoan({ id_usuario: 1, id_libro: 2, dias_prestamo: '10' })
+      ).rejects.toThrow('Días de préstamo inválidos');
+
+      await expect(
+        loanService.registerLoan({ id_usuario: 1, id_libro: 2, dias_prestamo: 9999 })
+      ).rejects.toThrow('Días de préstamo inválidos');
+    });
+
+    it('debe registrar préstamo con dias_prestamo válido personalizado', async () => {
+      mockLoanRepository.create.mockResolvedValue({ id_prestamo: 2, estado: 'ACTIVO' });
+      const result = await loanService.registerLoan({ id_usuario: 1, id_libro: 2, dias_prestamo: 14 });
+      expect(result.id_prestamo).toBe(2);
+    });
+
+    it('debe aceptar fecha_devolucion_prevista válida y rechazar fechas inválidas o pasadas', async () => {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const tomorrowIso = tomorrow.toISOString().split('T')[0];
+
+      mockLoanRepository.create.mockResolvedValue({
+        id_prestamo: 3,
+        fecha_devolucion_prevista: tomorrowIso,
+        estado: 'ACTIVO'
+      });
+
+      const result = await loanService.registerLoan({
+        id_usuario: 1,
+        id_libro: 2,
+        fecha_devolucion_prevista: tomorrowIso
+      });
+      expect(result.fecha_devolucion_prevista).toBe(tomorrowIso);
+
+      await expect(
+        loanService.registerLoan({
+          id_usuario: 1,
+          id_libro: 2,
+          fecha_devolucion_prevista: '2026-02-31'
+        })
+      ).rejects.toThrow('Fecha de devolución prevista inválida');
+
+      await expect(
+        loanService.registerLoan({
+          id_usuario: 1,
+          id_libro: 2,
+          fecha_devolucion_prevista: '2020-01-01'
+        })
+      ).rejects.toThrow('Fecha de devolución prevista inválida');
+    });
   });
 
   describe('returnBook', () => {

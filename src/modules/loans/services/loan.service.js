@@ -1,27 +1,83 @@
 import { AppError } from '../../../shared/errors/app-error.js';
 
+const MAX_LOAN_DAYS = 365;
+
+function isPositiveSafeInteger(value) {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+function isValidFutureOrTodayIsoDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const [year, month, day] = value.split('-').map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+
+  const isRealCalendarDate =
+    parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month - 1 &&
+    parsed.getUTCDate() === day;
+
+  if (!isRealCalendarDate) {
+    return false;
+  }
+
+  const todayIso = new Date().toISOString().split('T')[0];
+  return value >= todayIso;
+}
+
 export class LoanService {
   constructor(loanRepository) {
     this.loanRepository = loanRepository;
   }
 
   async registerLoan(dto) {
-    if (!dto.id_usuario || dto.id_usuario <= 0) {
+    if (!dto || typeof dto !== 'object' || Array.isArray(dto)) {
+      throw new AppError('Datos de préstamo inválidos', 400);
+    }
+
+    if (!isPositiveSafeInteger(dto.id_usuario)) {
       throw new AppError('ID de usuario inválido', 400);
     }
 
-    if (!dto.id_libro || dto.id_libro <= 0) {
+    if (!isPositiveSafeInteger(dto.id_libro)) {
       throw new AppError('ID de libro inválido', 400);
     }
 
-    const days =
-      dto.dias_prestamo && dto.dias_prestamo > 0
-        ? dto.dias_prestamo
-        : 7;
+    let formattedDueDate;
 
-    const dueDate = new Date();
-    dueDate.setDate(dueDate.getDate() + days);
-    const formattedDueDate = dueDate.toISOString().split('T')[0];
+    if (
+      dto.fecha_devolucion_prevista !== undefined &&
+      dto.fecha_devolucion_prevista !== null
+    ) {
+      if (!isValidFutureOrTodayIsoDate(dto.fecha_devolucion_prevista)) {
+        throw new AppError(
+          'Fecha de devolución prevista inválida (formato esperado YYYY-MM-DD, no anterior a hoy)',
+          400
+        );
+      }
+      formattedDueDate = dto.fecha_devolucion_prevista;
+    } else {
+      let days = 7;
+
+      if (dto.dias_prestamo !== undefined && dto.dias_prestamo !== null) {
+        if (
+          !isPositiveSafeInteger(dto.dias_prestamo) ||
+          dto.dias_prestamo > MAX_LOAN_DAYS
+        ) {
+          throw new AppError(
+            `Días de préstamo inválidos (debe ser un entero entre 1 y ${MAX_LOAN_DAYS})`,
+            400
+          );
+        }
+        days = dto.dias_prestamo;
+      }
+
+      const dueDate = new Date();
+      dueDate.setDate(dueDate.getDate() + days);
+      formattedDueDate = dueDate.toISOString().split('T')[0];
+    }
 
     const result = await this.loanRepository.create({
       id_usuario: dto.id_usuario,
@@ -34,7 +90,7 @@ export class LoanService {
   }
 
   async returnBook(loanId) {
-    if (!loanId || loanId <= 0) {
+    if (!isPositiveSafeInteger(loanId)) {
       throw new AppError('ID de préstamo inválido', 400);
     }
 
@@ -58,7 +114,7 @@ export class LoanService {
   }
 
   async getLoansByUser(userId) {
-    if (!userId || userId <= 0) {
+    if (!isPositiveSafeInteger(userId)) {
       throw new AppError('ID de usuario inválido', 400);
     }
 

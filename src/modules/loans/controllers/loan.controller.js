@@ -1,3 +1,12 @@
+import { AppError } from '../../../shared/errors/app-error.js';
+
+function parseStrictPositiveId(rawParam) {
+  if (typeof rawParam !== 'string' || !/^\d+$/.test(rawParam)) {
+    return NaN;
+  }
+  return Number(rawParam);
+}
+
 export class LoanController {
   constructor(loanService) {
     this.loanService = loanService;
@@ -5,6 +14,10 @@ export class LoanController {
 
   create = async (req, res, next) => {
     try {
+      if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+        throw new AppError('El cuerpo de la solicitud debe ser un objeto JSON válido', 400);
+      }
+
       const loan = await this.loanService.registerLoan(req.body);
       res.status(201).json({
         status: 'success',
@@ -17,7 +30,7 @@ export class LoanController {
 
   returnBook = async (req, res, next) => {
     try {
-      const loanId = Number(req.params.id);
+      const loanId = parseStrictPositiveId(req.params.id);
       const returned = await this.loanService.returnBook(loanId);
       res.status(200).json({
         status: 'success',
@@ -31,7 +44,7 @@ export class LoanController {
 
   getByUser = async (req, res, next) => {
     try {
-      const userId = Number(req.params.userId);
+      const userId = parseStrictPositiveId(req.params.userId);
       const loans = await this.loanService.getLoansByUser(userId);
       res.status(200).json({
         status: 'success',
