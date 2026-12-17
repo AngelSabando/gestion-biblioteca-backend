@@ -381,10 +381,13 @@ test.describe('Módulo de Préstamos - Suite E2E Completa', () => {
     await expect(warningToast).toBeVisible();
     await expect(warningToast).toHaveClass(/toast-warning/);
 
-    // Paso 2: Usar el selector "Usuario registrado (atajo)" con usuario #3 para disparo automático
+    // Paso 2: Seleccionar el usuario #3 y comprobar que el atajo cargue sus préstamos sin asumir IDs.
     await page.getByLabel('Usuario registrado (atajo)').selectOption(String(SEED_USER_ID));
     await expect(page.getByTestId('input-loans-search-user-id')).toHaveValue(String(SEED_USER_ID));
-    await expect(page.getByTestId(`user-loan-row-1`)).toBeVisible();
+    const userLoanRows = page
+      .getByTestId('user-loans-tbody')
+      .locator('tr[data-testid^="user-loan-row-"]');
+    await expect(userLoanRows.first()).toBeVisible();
 
     // Paso 3: Consultar un ID de usuario inexistente (sin préstamos) -> debe mostrar estado vacío en tabla
     await page.getByTestId('input-loans-search-user-id').fill('99999');
@@ -473,19 +476,26 @@ test.describe('Módulo de Préstamos - Suite E2E Completa', () => {
   test('Prueba 10: debe redirigir al módulo de Penalizaciones precargando el ID del préstamo al pulsar Multas', async ({
     page
   }) => {
-    // Paso 1: Consultar préstamos del usuario #3 (contiene el préstamo #1 del seed)
+    // Paso 1: Consultar los préstamos del usuario #3 y tomar el ID de una fila disponible.
     await page.getByTestId('input-loans-search-user-id').fill(String(SEED_USER_ID));
     await page.getByRole('button', { name: 'Consultar' }).click();
-    await expect(page.getByTestId('user-loan-row-1')).toBeVisible();
+    const userLoanRow = page
+      .getByTestId('user-loans-tbody')
+      .locator('tr[data-testid^="user-loan-row-"]')
+      .first();
+    await expect(userLoanRow).toBeVisible();
+    const rowTestId = await userLoanRow.getAttribute('data-testid');
+    expect(rowTestId).toMatch(/^user-loan-row-\d+$/);
+    const loanId = rowTestId.replace('user-loan-row-', '');
 
-    // Paso 2: Hacer clic en el botón "Multas" del préstamo #1
-    await page.getByTestId('btn-loan-penalties-1').click();
+    // Paso 2: Abrir Penalizaciones desde la fila del préstamo encontrado.
+    await page.getByTestId(`btn-loan-penalties-${loanId}`).click();
 
-    // Paso 3: Verificar cambio de vista a Penalizaciones y precarga automática del ID #1 en formulario y búsqueda
+    // Paso 3: Confirmar que Penalizaciones se abra con el ID del préstamo seleccionado.
     await expect(page.getByTestId('view-penalties')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Gestión de Penalizaciones' })).toBeVisible();
-    await expect(page.getByTestId('input-penalty-loan-id')).toHaveValue('1');
-    await expect(page.getByTestId('input-penalties-search-loan-id')).toHaveValue('1');
+    await expect(page.getByTestId('input-penalty-loan-id')).toHaveValue(loanId);
+    await expect(page.getByTestId('input-penalties-search-loan-id')).toHaveValue(loanId);
   });
 
   // Prueba de Usuarios 1: valida los campos requeridos y el rechazo de un correo ya registrado.
