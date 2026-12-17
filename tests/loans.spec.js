@@ -69,6 +69,7 @@ async function enviarYCapturarPrestamoCreado(page) {
 }
 
 test.describe('Inicio de sesión', () => {
+  // Prueba de inicio de sesión 1: comprueba que se muestren el correo, la contraseña y el botón.
   test('debe mostrar los campos necesarios para iniciar sesión', async ({ page }) => {
     await page.goto(BASE_URL);
 
@@ -79,6 +80,7 @@ test.describe('Inicio de sesión', () => {
     await expect(page.getByRole('button', { name: 'Iniciar sesión' })).toBeVisible();
   });
 
+  // Prueba de inicio de sesión 2: verifica el mensaje de error y que no se abra el panel.
   test('debe rechazar credenciales incorrectas', async ({ page }) => {
     await page.goto(BASE_URL);
     await page.getByTestId('login-email').fill(
@@ -91,6 +93,7 @@ test.describe('Inicio de sesión', () => {
     await expect(page.getByTestId('app-shell')).toBeHidden();
   });
 
+  // Prueba de inicio de sesión 3: crea una cuenta de prueba y confirma el acceso al panel.
   test('debe permitir el acceso con credenciales correctas', async ({ page }) => {
     const correo = `playwright.login.${Date.now()}.${Math.random().toString(36).slice(2)}@universidad.edu.ec`;
     const registration = await page.request.post(`${BASE_URL}/api/v1/users/register`, {
@@ -112,6 +115,7 @@ test.describe('Inicio de sesión', () => {
     await expect(page.getByText(correo)).toBeVisible();
   });
 
+  // Prueba de inicio de sesión 4: confirma que el API rechace solicitudes sin autenticación.
   test('debe proteger las rutas del API si no existe una sesión', async ({ request }) => {
     const response = await request.get(`${BASE_URL}/api/v1/users`);
 
@@ -123,6 +127,7 @@ test.describe('Inicio de sesión', () => {
 });
 
 test.describe('Módulo de Préstamos - Suite E2E Completa', () => {
+  // Prepara cada prueba de préstamos iniciando sesión y abriendo la vista correspondiente.
   test.beforeEach(async ({ page }) => {
     await login(page);
   });
@@ -483,9 +488,11 @@ test.describe('Módulo de Préstamos - Suite E2E Completa', () => {
     await expect(page.getByTestId('input-penalties-search-loan-id')).toHaveValue('1');
   });
 
+  // Prueba de Usuarios 1: valida los campos requeridos y el rechazo de un correo ya registrado.
   test('Usuarios: debe validar campos obligatorios y rechazar un correo duplicado', async ({ page }) => {
     await page.getByRole('link', { name: 'Usuarios' }).click();
 
+    // Enviar el formulario vacío y comprobar los mensajes de validación.
     await page.getByRole('button', { name: 'Registrar usuario' }).click();
     await expect(page.getByTestId('error-user-nombre')).toHaveText('El nombre es obligatorio.');
     await expect(page.getByTestId('error-user-correo')).toHaveText('El correo es obligatorio.');
@@ -496,6 +503,7 @@ test.describe('Módulo de Préstamos - Suite E2E Completa', () => {
       'Corrige los campos marcados antes de registrar el usuario.'
     );
 
+    // Registrar un usuario nuevo y confirmar que aparezca en la tabla.
     const correo = `usuario.duplicado.${Date.now()}@universidad.edu.ec`;
     await page.getByLabel('Nombre completo *').fill('Usuario duplicado');
     await page.getByLabel('Correo electrónico *').fill(correo);
@@ -503,6 +511,7 @@ test.describe('Módulo de Préstamos - Suite E2E Completa', () => {
     await page.getByRole('button', { name: 'Registrar usuario' }).click();
     await expect(page.getByTestId('users-tbody')).toContainText(correo);
 
+    // Repetir el envío con el mismo correo y verificar el error de duplicado.
     await page.getByLabel('Nombre completo *').fill('Usuario duplicado');
     await page.getByLabel('Correo electrónico *').fill(correo);
     await page.getByLabel('Contraseña (mínimo 6 caracteres) *').fill('ClaveSegura123');
@@ -512,11 +521,13 @@ test.describe('Módulo de Préstamos - Suite E2E Completa', () => {
     );
   });
 
+  // Prueba de Usuarios 2: registra un usuario, filtra el directorio y consulta su perfil.
   test('Usuarios: debe registrar, filtrar y consultar el perfil de un usuario', async ({ page }) => {
     await page.getByRole('link', { name: 'Usuarios' }).click();
     const nombre = `Usuario E2E ${Date.now()}`;
     const correo = `usuario.e2e.${Date.now()}@universidad.edu.ec`;
 
+    // Completar el formulario y enviar el registro mientras se captura la respuesta del API.
     await page.getByLabel('Nombre completo *').fill(nombre);
     await page.getByLabel('Correo electrónico *').fill(correo);
     await page.getByLabel('Contraseña (mínimo 6 caracteres) *').fill('ClaveSegura123');
@@ -531,6 +542,7 @@ test.describe('Módulo de Préstamos - Suite E2E Completa', () => {
     const user = (await response.json()).data;
     expect(user).not.toHaveProperty('contrasena');
 
+    // Confirmar que el usuario se muestre en el directorio.
     const row = page.getByTestId(`user-row-${user.id_usuario}`);
     await expect(row).toContainText(nombre);
     await expect(row).toContainText(correo);
@@ -543,15 +555,19 @@ test.describe('Módulo de Préstamos - Suite E2E Completa', () => {
     await page.getByLabel('Filtrar usuarios por estado').selectOption('ACTIVO');
     await expect(row).toBeVisible();
 
+    // Buscar el perfil por ID y comprobar sus datos visibles.
     await page.getByTestId('input-user-lookup-id').fill(String(user.id_usuario));
     await page.getByRole('button', { name: 'Buscar perfil' }).click();
     await expect(page.getByTestId('user-detail-card')).toContainText(nombre);
     await expect(page.getByTestId('user-detail-card')).toContainText(correo);
   });
 
+  // Prueba de Usuarios 3: desactiva un usuario y verifica su estado y botón deshabilitado.
   test('Usuarios: debe desactivar un usuario y reflejar su nuevo estado', async ({ page }) => {
     await page.getByRole('link', { name: 'Usuarios' }).click();
     const correo = `usuario.desactivar.${Date.now()}@universidad.edu.ec`;
+
+    // Registrar un usuario de prueba para aislar el flujo de desactivación.
     await page.getByLabel('Nombre completo *').fill('Usuario para desactivar');
     await page.getByLabel('Correo electrónico *').fill(correo);
     await page.getByLabel('Contraseña (mínimo 6 caracteres) *').fill('ClaveSegura123');
@@ -563,6 +579,7 @@ test.describe('Módulo de Préstamos - Suite E2E Completa', () => {
     ]);
     const userId = (await response.json()).data.id_usuario;
 
+    // Confirmar la desactivación en el diálogo y comprobar el nuevo estado.
     await page.getByTestId(`btn-deactivate-user-${userId}`).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByRole('button', { name: 'Sí, desactivar' }).click();
