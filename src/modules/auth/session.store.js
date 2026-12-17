@@ -2,10 +2,25 @@ import { randomBytes } from 'node:crypto';
 
 const SESSION_COOKIE = 'biblioteca_session';
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+const MAX_ACTIVE_SESSIONS = 10000;
 const sessions = new Map();
 
+function pruneExpiredSessions(now = Date.now()) {
+  for (const [token, session] of sessions.entries()) {
+    if (session.expiresAt <= now) {
+      sessions.delete(token);
+    }
+  }
+  if (sessions.size >= MAX_ACTIVE_SESSIONS) {
+    const oldestToken = sessions.keys().next().value;
+    if (oldestToken) {
+      sessions.delete(oldestToken);
+    }
+  }
+}
+
 function readCookie(req, name) {
-  const cookies = req.headers.cookie || '';
+  const cookies = req?.headers?.cookie || '';
   const entry = cookies
     .split(';')
     .map((cookie) => cookie.trim())
@@ -25,7 +40,14 @@ function sessionCookie(value, maxAge) {
   ].join('; ');
 }
 
-export function createSession(res, user) {
+export function createSession(res, user, req = null) {
+  pruneExpiredSessions();
+  if (req) {
+    const previousToken = readCookie(req, SESSION_COOKIE);
+    if (previousToken) {
+      sessions.delete(previousToken);
+    }
+  }
   const token = randomBytes(32).toString('hex');
   sessions.set(token, {
     user,

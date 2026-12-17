@@ -125,8 +125,8 @@ export function renderTableMessage(tbody, colspan, message, isError = false) {
   if (!tbody) {
     return;
   }
-  const colorStyle = isError ? ' style="color: var(--danger);"' : '';
-  tbody.innerHTML = `<tr><td colspan="${colspan}" class="table-empty"${colorStyle}>${escapeHtml(message)}</td></tr>`;
+  const errorClass = isError ? ' text-danger' : '';
+  tbody.innerHTML = `<tr><td colspan="${colspan}" class="table-empty${errorClass}">${escapeHtml(message)}</td></tr>`;
 }
 
 let activeModalResolve = null;

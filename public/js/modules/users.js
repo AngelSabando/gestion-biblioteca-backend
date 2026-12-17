@@ -196,7 +196,7 @@ async function handleLookupSubmit(event) {
   const rawId = idInput?.value.trim();
 
   if (!rawId) {
-    resultBox.innerHTML = '<p style="color: var(--danger);">Ingresa un ID de usuario válido.</p>';
+    resultBox.innerHTML = '<p class="text-danger">Ingresa un ID de usuario válido.</p>';
     return;
   }
 
@@ -205,7 +205,7 @@ async function handleLookupSubmit(event) {
     const response = await api.users.getById(rawId);
     resultBox.innerHTML = buildUserDetailHtml(response.data);
   } catch (error) {
-    resultBox.innerHTML = `<p style="color: var(--danger);" role="alert">${escapeHtml(error.message)}</p>`;
+    resultBox.innerHTML = `<p class="text-danger" role="alert">${escapeHtml(error.message)}</p>`;
   }
 }
 

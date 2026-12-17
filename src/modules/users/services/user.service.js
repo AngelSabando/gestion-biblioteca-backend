@@ -7,11 +7,24 @@ export class UserService {
   }
 
   async register(dto) {
-    if (!dto.nombre || !dto.correo || !dto.contrasena) {
+    if (
+      !dto ||
+      typeof dto !== 'object' ||
+      Array.isArray(dto) ||
+      typeof dto.nombre !== 'string' ||
+      typeof dto.correo !== 'string' ||
+      typeof dto.contrasena !== 'string' ||
+      !dto.nombre.trim() ||
+      !dto.correo.trim() ||
+      !dto.contrasena
+    ) {
       throw new AppError('Todos los campos son obligatorios', 400);
     }
 
-    if (!dto.correo.includes('@')) {
+    const nombre = dto.nombre.trim();
+    const correo = dto.correo.trim();
+
+    if (!correo.includes('@')) {
       throw new AppError('El formato de correo es inválido', 400);
     }
 
@@ -19,15 +32,15 @@ export class UserService {
       throw new AppError('La contraseña debe tener al menos 6 caracteres', 400);
     }
 
-    const existing = await this.userRepository.findByEmail(dto.correo);
+    const existing = await this.userRepository.findByEmail(correo);
 
     if (existing) {
       throw new AppError('El correo ya se encuentra registrado', 409);
     }
 
     const user = await this.userRepository.create({
-      nombre: dto.nombre,
-      correo: dto.correo,
+      nombre,
+      correo,
       contrasena: await hashPassword(dto.contrasena),
       rol: 'LECTOR',
       estado: 'ACTIVO'

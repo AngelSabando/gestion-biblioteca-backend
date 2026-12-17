@@ -9,6 +9,7 @@ export const dbPool = mysql.createPool({
   password: envConfig.dbPass,
   database: envConfig.dbName,
   waitForConnections: true,
-  connectionLimit: 10,
+  connectionLimit: Number(process.env.DB_CONNECTION_LIMIT) || 20,
+  connectTimeout: 10000,
   queueLimit: 0
 });

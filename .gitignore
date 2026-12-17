@@ -13,6 +13,19 @@ test-results/
 blob-report/
 playwright/.cache/
 
+# Artefactos crudos o sensibles de rendimiento y seguridad (JMeter / OWASP ZAP)
+*.jtl
+*.session
+*.session.*
+performance/jmeter/results/
+performance/jmeter/html-report/
+performance/reports/
+performance/run-local-benchmark.mjs
+security/raw/
+security/zap/*.session*
+security/reports/*.json
+security/passive-audit.mjs
+
 # SonarQube cache
 .scannerwork/
 

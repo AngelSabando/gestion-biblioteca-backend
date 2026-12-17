@@ -787,3 +787,7 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+.text-danger {
+  color: var(--danger);
+}
