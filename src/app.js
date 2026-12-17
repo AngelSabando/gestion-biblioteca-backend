@@ -25,6 +25,7 @@ app.use(
       useDefaults: false,
       directives: {
         defaultSrc: ["'none'"],
+        baseUri: ["'none'"],
         frameAncestors: ["'none'"],
         formAction: ["'none'"]
       }
@@ -54,7 +55,7 @@ app.use(
     setHeaders: (res) => {
       res.setHeader(
         'Content-Security-Policy',
-        "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'none'"
+        "default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; form-action 'none'"
       );
     }
   })
