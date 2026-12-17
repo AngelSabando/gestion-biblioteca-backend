@@ -7,7 +7,46 @@
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
-  <div class="app-shell" data-testid="app-shell">
+  <section id="login-screen" class="login-screen" data-testid="login-screen" hidden>
+    <div class="card login-card">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">BD</div>
+        <div>
+          <h1 class="brand-title">Biblioteca Digital</h1>
+          <p class="brand-subtitle">Panel de Gestión</p>
+        </div>
+      </div>
+      <h2>Iniciar sesión</h2>
+      <form id="form-login" class="form" data-testid="form-login" novalidate>
+        <div class="form-group">
+          <label for="login-correo">Correo electrónico</label>
+          <input
+            type="email"
+            id="login-correo"
+            name="correo"
+            autocomplete="username"
+            data-testid="login-email"
+            required
+          />
+        </div>
+        <div class="form-group">
+          <label for="login-contrasena">Contraseña</label>
+          <input
+            type="password"
+            id="login-contrasena"
+            name="contrasena"
+            autocomplete="current-password"
+            data-testid="login-password"
+            required
+          />
+        </div>
+        <p id="login-error" class="form-feedback feedback-error" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary" id="btn-login">Iniciar sesión</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="app-shell" data-testid="app-shell" hidden>
     <!-- Barra lateral de navegación -->
     <aside class="sidebar" aria-label="Navegación principal">
       <div class="sidebar-brand">
@@ -42,6 +81,10 @@
       </nav>
 
       <div class="sidebar-footer">
+        <div class="api-status-box">
+          <span class="api-status-label" id="signed-in-user"></span>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-logout">Cerrar sesión</button>
+        </div>
         <div class="api-status-box">
           <span class="api-status-label">Estado API</span>
           <span id="api-status-badge" class="badge badge-neutral" data-testid="api-status-badge">

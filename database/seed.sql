@@ -16,11 +16,11 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- 1. USUARIOS (Persona 1)
 -- -----------------------------------------------------------------------------
 INSERT INTO usuarios (id_usuario, nombre, correo, contrasena, rol, estado, fecha_registro) VALUES
-(1, 'Administrador General', 'admin@biblioteca.com', '$2b$10$w8T0M4Bv5pG3kL2o1n9.reWq4Jz8x7v6u5t4s3r2q1p0o9n8m7l6', 'ADMIN', 'ACTIVO', NOW()),
-(2, 'Maria Rodriguez (Bibliotecaria)', 'maria.bibliotecaria@biblioteca.com', '$2b$10$w8T0M4Bv5pG3kL2o1n9.reWq4Jz8x7v6u5t4s3r2q1p0o9n8m7l6', 'BIBLIOTECARIO', 'ACTIVO', NOW()),
-(3, 'Juan Perez (Lector)', 'juan.perez@universidad.edu.ec', '$2b$10$w8T0M4Bv5pG3kL2o1n9.reWq4Jz8x7v6u5t4s3r2q1p0o9n8m7l6', 'LECTOR', 'ACTIVO', NOW()),
-(4, 'Ana Gomez (Lector)', 'ana.gomez@universidad.edu.ec', '$2b$10$w8T0M4Bv5pG3kL2o1n9.reWq4Jz8x7v6u5t4s3r2q1p0o9n8m7l6', 'LECTOR', 'ACTIVO', NOW()),
-(5, 'Carlos Mora (Suspendido)', 'carlos.mora@universidad.edu.ec', '$2b$10$w8T0M4Bv5pG3kL2o1n9.reWq4Jz8x7v6u5t4s3r2q1p0o9n8m7l6', 'LECTOR', 'SUSPENDIDO', NOW());
+(1, 'Administrador General', 'admin@biblioteca.com', 'scrypt$16384$8$1$YmlibGlvdGVjYS1kZW1vLXNhbHQtMjAyNi0x$xkgA6V4IzsX8gzWpE35IyXMVjFXfmcIuJXmc7MUqETrhPHNX0ljpEVW5T0RTMRrKILauwxyQyJdAy1HbeXr4EQ==', 'ADMIN', 'ACTIVO', NOW()),
+(2, 'Maria Rodriguez (Bibliotecaria)', 'maria.bibliotecaria@biblioteca.com', 'scrypt$16384$8$1$YmlibGlvdGVjYS1kZW1vLXNhbHQtMjAyNi0y$L1xlYRKQG7CLCnLKhVF86ExJJT5fXx4UYF3vJvdl4fuWh/sCnh/4fqgI+NNW6O+B+tsUUcJqeJHrx4o4c7jhjg==', 'BIBLIOTECARIO', 'ACTIVO', NOW()),
+(3, 'Juan Perez (Lector)', 'juan.perez@universidad.edu.ec', 'scrypt$16384$8$1$YmlibGlvdGVjYS1kZW1vLXNhbHQtMjAyNi0z$q+UF3sxYreHlmfmKREonFqT0/AfGjekURt1ADP3o2eyT6VD48xVcfwW0V0hySgT82/bYAQDfHVetgLl+wG9f2A==', 'LECTOR', 'ACTIVO', NOW()),
+(4, 'Ana Gomez (Lector)', 'ana.gomez@universidad.edu.ec', 'scrypt$16384$8$1$YmlibGlvdGVjYS1kZW1vLXNhbHQtMjAyNi00$ubWYFayHP3YShwupMmKjnqPztgqRk71Gg3Wkuu2K+1165kI0+KzsYasa9Q+898nwxVCjb02iqjPKtFIbNuVmKg==', 'LECTOR', 'ACTIVO', NOW()),
+(5, 'Carlos Mora (Suspendido)', 'carlos.mora@universidad.edu.ec', 'scrypt$16384$8$1$YmlibGlvdGVjYS1kZW1vLXNhbHQtMjAyNi01$BGlTnuthobrGfGLAHqTFN9z1Hs1Bxyx2MM94l2ttcqvd5MV3/Uns6r+xbYjaen1WzTdoxDAfPGKZ0GEsQn9ptg==', 'LECTOR', 'SUSPENDIDO', NOW());
 
 -- -----------------------------------------------------------------------------
 -- 2. LIBROS (Persona 2)

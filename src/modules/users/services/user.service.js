@@ -1,4 +1,5 @@
 import { AppError } from '../../../shared/errors/app-error.js';
+import { hashPassword, verifyPassword } from '../../../shared/security/password.js';
 
 export class UserService {
   constructor(userRepository) {
@@ -27,10 +28,29 @@ export class UserService {
     const user = await this.userRepository.create({
       nombre: dto.nombre,
       correo: dto.correo,
-      contrasena: dto.contrasena,
+      contrasena: await hashPassword(dto.contrasena),
       rol: 'LECTOR',
       estado: 'ACTIVO'
     });
+
+    return this.mapToResponse(user);
+  }
+
+  async authenticate(correo, contrasena) {
+    const user = await this.userRepository.findByEmail(correo);
+    if (!user || user.estado !== 'ACTIVO') {
+      return null;
+    }
+
+    const passwordMatches = await verifyPassword(contrasena, user.contrasena);
+    if (!passwordMatches) {
+      return null;
+    }
+
+    if (!user.contrasena.startsWith('scrypt$')) {
+      user.contrasena = await hashPassword(contrasena);
+      await this.userRepository.updatePassword(user.id_usuario, user.contrasena);
+    }
 
     return this.mapToResponse(user);
   }

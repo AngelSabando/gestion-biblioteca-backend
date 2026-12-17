@@ -77,6 +77,7 @@ El servidor arrancará en:
 El servidor Express sirve automáticamente una interfaz web básica y modular desde la carpeta `public/`, diseñada para facilitar pruebas manuales y automatizadas de interfaz (Playwright, Cypress, Selenium, etc.).
 
 ### Módulos disponibles en la UI
+- **Inicio de sesión:** acceso al panel con cuenta activa; las rutas de gestión del API requieren una sesión autenticada. El registro público crea únicamente cuentas lectoras.
 - **Resumen (`#dashboard`):** Verificación de estado `/api/v1/health`, indicadores KPI y tabla de préstamos en mora.
 - **Usuarios (`#users`):** Registro con validación, búsqueda de perfil por ID, filtros por búsqueda/rol/estado y desactivación con modal de confirmación.
 - **Libros (`#books`):** Registro de libros, búsqueda de detalle por ID, filtros por texto/estado y visualización de licencias.
@@ -85,6 +86,9 @@ El servidor Express sirve automáticamente una interfaz web básica y modular de
 
 ### Convenciones para pruebas de interfaz
 Todos los elementos interactivos, formularios, mensajes de error, alertas toast, modales y filas de tabla incluyen atributos estables `id` y `data-testid` (por ejemplo: `nav-users`, `form-user-register`, `input-user-nombre`, `btn-submit-user`, `user-form-feedback`, `users-table`, `toast`, `app-modal`, `modal-confirm`).
+
+### Cuenta de desarrollo
+Al ejecutar `database/seed.sql`, puedes iniciar sesión con `admin@biblioteca.com` y la contraseña `Biblioteca123`. Estas credenciales son únicamente para la base semilla de desarrollo; reemplázalas antes de usar datos reales.
 
 ---
 

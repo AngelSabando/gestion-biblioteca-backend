@@ -15,6 +15,7 @@ const viewLoaders = {
   loans: () => loadLoansView(),
   penalties: (options) => loadPenaltiesView(options)
 };
+let appInitialized = false;
 
 export function registerViewLoader(viewName, loaderFn) {
   viewLoaders[viewName] = loaderFn;
@@ -101,7 +102,7 @@ function bindNavigation() {
   });
 }
 
-function bootstrap() {
+function bootstrapApp() {
   initModal();
   initDashboard();
   initUsers();
@@ -117,4 +118,66 @@ function bootstrap() {
   navigateTo(VALID_VIEWS.includes(initialView) ? initialView : 'dashboard');
 }
 
-document.addEventListener('DOMContentLoaded', bootstrap);
+function showLogin() {
+  document.getElementById('login-screen').hidden = false;
+  document.querySelector('.app-shell').hidden = true;
+}
+
+function showApp(user) {
+  document.getElementById('login-screen').hidden = true;
+  document.querySelector('.app-shell').hidden = false;
+  document.getElementById('signed-in-user').textContent = user.correo;
+  if (!appInitialized) {
+    bootstrapApp();
+    appInitialized = true;
+  }
+}
+
+function initAuthentication() {
+  const loginScreen = document.getElementById('login-screen');
+  const loginForm = document.getElementById('form-login');
+  const loginError = document.getElementById('login-error');
+  const loginButton = document.getElementById('btn-login');
+
+  loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    loginError.hidden = true;
+    loginButton.disabled = true;
+
+    try {
+      const response = await api.auth.login({
+        correo: document.getElementById('login-correo').value.trim(),
+        contrasena: document.getElementById('login-contrasena').value
+      });
+      showApp(response.data);
+    } catch (error) {
+      loginError.textContent = error.message;
+      loginError.hidden = false;
+    } finally {
+      loginButton.disabled = false;
+    }
+  });
+
+  document.getElementById('btn-logout').addEventListener('click', async () => {
+    try {
+      await api.auth.logout();
+      document.getElementById('login-contrasena').value = '';
+      loginScreen.hidden = false;
+      document.querySelector('.app-shell').hidden = true;
+    } catch (error) {
+      showToast(error.message || 'No se pudo cerrar la sesión', 'error');
+    }
+  });
+
+  api.auth.me()
+    .then((response) => showApp(response.data))
+    .catch((error) => {
+      showLogin();
+      if (error.statusCode !== 401) {
+        loginError.textContent = error.message || 'No se pudo verificar la sesión.';
+        loginError.hidden = false;
+      }
+    });
+}
+
+document.addEventListener('DOMContentLoaded', initAuthentication);

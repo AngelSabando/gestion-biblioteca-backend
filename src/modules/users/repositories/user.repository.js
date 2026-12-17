@@ -60,4 +60,11 @@ export class UserRepository {
 
     return result.affectedRows > 0;
   }
+
+  async updatePassword(id, passwordHash) {
+    await this.pool.execute(
+      'UPDATE usuarios SET contrasena = ? WHERE id_usuario = ?',
+      [passwordHash, id]
+    );
+  }
 }

@@ -48,11 +48,38 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.login-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.login-screen[hidden] {
+  display: none;
+}
+
+.login-card {
+  width: min(100%, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 28px;
+}
+
+.login-card h2 {
+  margin: 0;
+}
+
 /* Layout principal */
 .app-shell {
   display: grid;
   grid-template-columns: 260px 1fr;
   min-height: 100vh;
+}
+
+.app-shell[hidden] {
+  display: none;
 }
 
 /* Sidebar */

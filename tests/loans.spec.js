@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
+const TEST_PASSWORD = 'ClaveSegura123';
 
 // Datos semilla de database/seed.sql y datos dinámicos con identificador solicitado
 const SEED_USER_ID = 3; // Juan Perez (LECTOR - ACTIVO)
@@ -10,25 +11,35 @@ const SEED_OUT_OF_STOCK_BOOK_ID = 4; // Introducción a los Algoritmos (AGOTADO,
 /**
  * Función auxiliar reutilizable para iniciar sesión / preparar la sesión del usuario
  * y navegar hasta la vista de Gestión de Préstamos.
- * Nota de análisis real del frontend: public/index.html no posee formulario de login;
- * la aplicación autentica la disponibilidad contra /api/v1/health al cargar.
- *
  * @param {import('@playwright/test').Page} page
  */
 async function login(page) {
-  // Paso 1: Abrir la URL base del panel de Biblioteca Digital
+  const correo = `playwright.login.${Date.now()}.${Math.random().toString(36).slice(2)}@universidad.edu.ec`;
+  const registration = await page.request.post(`${BASE_URL}/api/v1/users/register`, {
+    data: {
+      nombre: 'Usuario de pruebas Playwright',
+      correo,
+      contrasena: TEST_PASSWORD
+    }
+  });
+  expect(registration.status()).toBe(201);
+
   await page.goto(BASE_URL);
 
-  // Paso 2: Verificar que la API backend responda "En línea" con clase visual de éxito
+  await page.getByTestId('login-email').fill(correo);
+  await page.getByTestId('login-password').fill(TEST_PASSWORD);
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+
+  await expect(page.getByTestId('app-shell')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Panel General' })).toBeVisible();
+
   const apiStatusBadge = page.getByTestId('api-status-badge');
   await expect(apiStatusBadge).toHaveText('En línea');
   await expect(apiStatusBadge).toHaveClass(/badge-success/);
 
-  // Paso 3: Navegar al módulo de Préstamos usando el enlace accesible del menú lateral
   const navLoansLink = page.getByRole('link', { name: 'Préstamos' });
   await navLoansLink.click();
 
-  // Paso 4: Confirmar que el enlace quede activo y la vista #view-loans sea visible
   await expect(navLoansLink).toHaveClass(/active/);
   await expect(navLoansLink).toHaveAttribute('aria-current', 'page');
   await expect(page.getByTestId('view-loans')).toBeVisible();
@@ -56,6 +67,60 @@ async function enviarYCapturarPrestamoCreado(page) {
   const body = await response.json();
   return body.data;
 }
+
+test.describe('Inicio de sesión', () => {
+  test('debe mostrar los campos necesarios para iniciar sesión', async ({ page }) => {
+    await page.goto(BASE_URL);
+
+    await expect(page.getByTestId('login-screen')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+    await expect(page.getByTestId('login-email')).toBeVisible();
+    await expect(page.getByTestId('login-password')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Iniciar sesión' })).toBeVisible();
+  });
+
+  test('debe rechazar credenciales incorrectas', async ({ page }) => {
+    await page.goto(BASE_URL);
+    await page.getByTestId('login-email').fill(
+      `cuenta.inexistente.${Date.now()}@universidad.edu.ec`
+    );
+    await page.getByTestId('login-password').fill('contraseña-incorrecta');
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+
+    await expect(page.getByRole('alert')).toHaveText('Credenciales incorrectas.');
+    await expect(page.getByTestId('app-shell')).toBeHidden();
+  });
+
+  test('debe permitir el acceso con credenciales correctas', async ({ page }) => {
+    const correo = `playwright.login.${Date.now()}.${Math.random().toString(36).slice(2)}@universidad.edu.ec`;
+    const registration = await page.request.post(`${BASE_URL}/api/v1/users/register`, {
+      data: {
+        nombre: 'Usuario de login Playwright',
+        correo,
+        contrasena: TEST_PASSWORD
+      }
+    });
+    expect(registration.status()).toBe(201);
+
+    await page.goto(BASE_URL);
+    await page.getByTestId('login-email').fill(correo);
+    await page.getByTestId('login-password').fill(TEST_PASSWORD);
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+
+    await expect(page.getByTestId('app-shell')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Panel General' })).toBeVisible();
+    await expect(page.getByText(correo)).toBeVisible();
+  });
+
+  test('debe proteger las rutas del API si no existe una sesión', async ({ request }) => {
+    const response = await request.get(`${BASE_URL}/api/v1/users`);
+
+    expect(response.status()).toBe(401);
+    await expect(response.json()).resolves.toMatchObject({
+      message: 'Debes iniciar sesión para acceder a este recurso.'
+    });
+  });
+});
 
 test.describe('Módulo de Préstamos - Suite E2E Completa', () => {
   test.beforeEach(async ({ page }) => {
@@ -416,5 +481,94 @@ test.describe('Módulo de Préstamos - Suite E2E Completa', () => {
     await expect(page.getByRole('heading', { name: 'Gestión de Penalizaciones' })).toBeVisible();
     await expect(page.getByTestId('input-penalty-loan-id')).toHaveValue('1');
     await expect(page.getByTestId('input-penalties-search-loan-id')).toHaveValue('1');
+  });
+
+  test('Usuarios: debe validar campos obligatorios y rechazar un correo duplicado', async ({ page }) => {
+    await page.getByRole('link', { name: 'Usuarios' }).click();
+
+    await page.getByRole('button', { name: 'Registrar usuario' }).click();
+    await expect(page.getByTestId('error-user-nombre')).toHaveText('El nombre es obligatorio.');
+    await expect(page.getByTestId('error-user-correo')).toHaveText('El correo es obligatorio.');
+    await expect(page.getByTestId('error-user-contrasena')).toHaveText(
+      'La contraseña es obligatoria.'
+    );
+    await expect(page.getByTestId('user-form-feedback')).toHaveText(
+      'Corrige los campos marcados antes de registrar el usuario.'
+    );
+
+    const correo = `usuario.duplicado.${Date.now()}@universidad.edu.ec`;
+    await page.getByLabel('Nombre completo *').fill('Usuario duplicado');
+    await page.getByLabel('Correo electrónico *').fill(correo);
+    await page.getByLabel('Contraseña (mínimo 6 caracteres) *').fill('ClaveSegura123');
+    await page.getByRole('button', { name: 'Registrar usuario' }).click();
+    await expect(page.getByTestId('users-tbody')).toContainText(correo);
+
+    await page.getByLabel('Nombre completo *').fill('Usuario duplicado');
+    await page.getByLabel('Correo electrónico *').fill(correo);
+    await page.getByLabel('Contraseña (mínimo 6 caracteres) *').fill('ClaveSegura123');
+    await page.getByRole('button', { name: 'Registrar usuario' }).click();
+    await expect(page.getByTestId('user-form-feedback')).toHaveText(
+      'El correo ya se encuentra registrado'
+    );
+  });
+
+  test('Usuarios: debe registrar, filtrar y consultar el perfil de un usuario', async ({ page }) => {
+    await page.getByRole('link', { name: 'Usuarios' }).click();
+    const nombre = `Usuario E2E ${Date.now()}`;
+    const correo = `usuario.e2e.${Date.now()}@universidad.edu.ec`;
+
+    await page.getByLabel('Nombre completo *').fill(nombre);
+    await page.getByLabel('Correo electrónico *').fill(correo);
+    await page.getByLabel('Contraseña (mínimo 6 caracteres) *').fill('ClaveSegura123');
+
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (res) => res.url().includes('/api/v1/users/register') && res.request().method() === 'POST'
+      ),
+      page.getByRole('button', { name: 'Registrar usuario' }).click()
+    ]);
+    expect(response.status()).toBe(201);
+    const user = (await response.json()).data;
+    expect(user).not.toHaveProperty('contrasena');
+
+    const row = page.getByTestId(`user-row-${user.id_usuario}`);
+    await expect(row).toContainText(nombre);
+    await expect(row).toContainText(correo);
+
+    await page.getByLabel('Buscar usuarios por nombre o correo').fill(correo);
+    await expect(row).toBeVisible();
+    await expect(page.getByTestId('users-count')).toHaveText('1 registro');
+    await page.getByLabel('Buscar usuarios por nombre o correo').fill('');
+    await page.getByLabel('Filtrar usuarios por rol').selectOption('LECTOR');
+    await page.getByLabel('Filtrar usuarios por estado').selectOption('ACTIVO');
+    await expect(row).toBeVisible();
+
+    await page.getByTestId('input-user-lookup-id').fill(String(user.id_usuario));
+    await page.getByRole('button', { name: 'Buscar perfil' }).click();
+    await expect(page.getByTestId('user-detail-card')).toContainText(nombre);
+    await expect(page.getByTestId('user-detail-card')).toContainText(correo);
+  });
+
+  test('Usuarios: debe desactivar un usuario y reflejar su nuevo estado', async ({ page }) => {
+    await page.getByRole('link', { name: 'Usuarios' }).click();
+    const correo = `usuario.desactivar.${Date.now()}@universidad.edu.ec`;
+    await page.getByLabel('Nombre completo *').fill('Usuario para desactivar');
+    await page.getByLabel('Correo electrónico *').fill(correo);
+    await page.getByLabel('Contraseña (mínimo 6 caracteres) *').fill('ClaveSegura123');
+    const [response] = await Promise.all([
+      page.waitForResponse(
+        (res) => res.url().includes('/api/v1/users/register') && res.request().method() === 'POST'
+      ),
+      page.getByRole('button', { name: 'Registrar usuario' }).click()
+    ]);
+    const userId = (await response.json()).data.id_usuario;
+
+    await page.getByTestId(`btn-deactivate-user-${userId}`).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByRole('button', { name: 'Sí, desactivar' }).click();
+
+    const row = page.getByTestId(`user-row-${userId}`);
+    await expect(row).toContainText('INACTIVO');
+    await expect(page.getByTestId(`btn-deactivate-user-${userId}`)).toBeDisabled();
   });
 });

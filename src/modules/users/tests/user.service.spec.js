@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 
 import { UserService } from '../services/user.service.js';
 import { AppError } from '../../../shared/errors/app-error.js';
+import { verifyPassword } from '../../../shared/security/password.js';
 
 describe('UserService Unit Tests', () => {
   let userService;
@@ -47,13 +48,17 @@ describe('UserService Unit Tests', () => {
         dto.correo
       );
 
-      expect(mockUserRepository.create).toHaveBeenCalledWith({
-        nombre: dto.nombre,
-        correo: dto.correo,
-        contrasena: dto.contrasena,
-        rol: 'LECTOR',
-        estado: 'ACTIVO'
-      });
+      expect(mockUserRepository.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          nombre: dto.nombre,
+          correo: dto.correo,
+          rol: 'LECTOR',
+          estado: 'ACTIVO'
+        })
+      );
+      const savedPassword = mockUserRepository.create.mock.calls[0][0].contrasena;
+      expect(savedPassword).not.toBe(dto.contrasena);
+      await expect(verifyPassword(dto.contrasena, savedPassword)).resolves.toBe(true);
 
       expect(result.id_usuario).toBe(1);
       expect(result.correo).toBe(dto.correo);
