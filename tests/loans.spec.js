@@ -7,6 +7,114 @@ const SEED_USER_ID = 3; // Juan Perez (LECTOR - ACTIVO)
 const SEED_BOOK_ID = 1; // Clean Code (DISPONIBLE)
 const SEED_OUT_OF_STOCK_BOOK_ID = 4; // Introducción a los Algoritmos (AGOTADO, 0/2 licencias)
 
+async function mockLibraryApi(page) {
+  const users = [
+    { id_usuario: 3, nombre: 'Juan Perez (Lector)', correo: 'juan.perez@universidad.edu.ec', rol: 'LECTOR', estado: 'ACTIVO', fecha_registro: '2026-01-01' },
+    { id_usuario: 4, nombre: 'Ana Gomez (Lector)', correo: 'ana.gomez@universidad.edu.ec', rol: 'LECTOR', estado: 'ACTIVO', fecha_registro: '2026-01-01' },
+    { id_usuario: 5, nombre: 'Carlos Mora (Suspendido)', correo: 'carlos.mora@universidad.edu.ec', rol: 'LECTOR', estado: 'SUSPENDIDO', fecha_registro: '2026-01-01' }
+  ];
+  const books = [
+    { id_libro: 1, titulo: 'Clean Code', licencias_disponibles: 4, licencias_totales: 5 },
+    { id_libro: 2, titulo: 'Design Patterns', licencias_disponibles: 2, licencias_totales: 3 },
+    { id_libro: 3, titulo: 'JavaScript Definitive Guide', licencias_disponibles: 3, licencias_totales: 4 },
+    { id_libro: 4, titulo: 'Introducción a los Algoritmos', licencias_disponibles: 0, licencias_totales: 2 }
+  ];
+  const loans = [
+    { id_prestamo: 1, id_usuario: 3, id_libro: 1, fecha_prestamo: '2026-12-01', fecha_devolucion_prevista: '2026-12-23', fecha_devolucion_real: null, estado: 'ACTIVO' },
+    { id_prestamo: 3, id_usuario: 3, id_libro: 3, fecha_prestamo: '2026-11-01', fecha_devolucion_prevista: '2026-11-08', fecha_devolucion_real: null, estado: 'ACTIVO' },
+    { id_prestamo: 4, id_usuario: 5, id_libro: 4, fecha_prestamo: '2026-10-01', fecha_devolucion_prevista: '2026-10-08', fecha_devolucion_real: null, estado: 'ACTIVO' }
+  ];
+  let nextUserId = 6;
+  let nextLoanId = 10;
+
+  await page.route('**/api/v1/users**', async (route) => {
+    const request = route.request();
+    const pathname = new URL(request.url()).pathname;
+
+    if (request.method() === 'GET' && pathname.endsWith('/users')) {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: users }) });
+      return;
+    }
+
+    if (request.method() === 'POST' && pathname.endsWith('/users/register')) {
+      const body = request.postDataJSON();
+      const user = {
+        id_usuario: nextUserId++,
+        nombre: body.nombre,
+        correo: body.correo,
+        rol: 'LECTOR',
+        estado: 'ACTIVO',
+        fecha_registro: new Date().toISOString().slice(0, 10)
+      };
+      users.push(user);
+      await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: user }) });
+      return;
+    }
+
+    await route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'Usuario no encontrado' }) });
+  });
+
+  await page.route('**/api/v1/books**', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: books }) });
+  });
+
+  await page.route('**/api/v1/loans**', async (route) => {
+    const request = route.request();
+    const pathname = new URL(request.url()).pathname;
+
+    if (request.method() === 'GET' && pathname.endsWith('/loans/status/overdue')) {
+      const overdue = loans.filter((loan) => loan.estado === 'ACTIVO' && loan.fecha_devolucion_prevista < new Date().toISOString().slice(0, 10));
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: overdue }) });
+      return;
+    }
+
+    const userMatch = pathname.match(/\/loans\/user\/(\d+)$/);
+    if (request.method() === 'GET' && userMatch) {
+      const userId = Number(userMatch[1]);
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ status: 'success', data: loans.filter((loan) => loan.id_usuario === userId) })
+      });
+      return;
+    }
+
+    if (request.method() === 'POST' && pathname.endsWith('/loans')) {
+      const body = request.postDataJSON();
+      const days = Number(body.dias_prestamo) > 0 ? Number(body.dias_prestamo) : 7;
+      const dueDate = new Date();
+      dueDate.setDate(dueDate.getDate() + days);
+      const loan = {
+        id_prestamo: nextLoanId++,
+        id_usuario: Number(body.id_usuario),
+        id_libro: Number(body.id_libro),
+        fecha_prestamo: new Date().toISOString().slice(0, 10),
+        fecha_devolucion_prevista: dueDate.toISOString().slice(0, 10),
+        fecha_devolucion_real: null,
+        estado: 'ACTIVO'
+      };
+      loans.push(loan);
+      await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: loan }) });
+      return;
+    }
+
+    const returnMatch = pathname.match(/\/loans\/(\d+)\/return$/);
+    if (request.method() === 'PATCH' && returnMatch) {
+      const loan = loans.find((item) => item.id_prestamo === Number(returnMatch[1]));
+      if (!loan) {
+        await route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'Préstamo no encontrado' }) });
+        return;
+      }
+      loan.estado = 'DEVUELTO';
+      loan.fecha_devolucion_real = new Date().toISOString().slice(0, 10);
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: loan }) });
+      return;
+    }
+
+    await route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'Ruta de préstamos no encontrada' }) });
+  });
+}
+
 /**
  * Función auxiliar reutilizable para iniciar sesión / preparar la sesión del usuario
  * y navegar hasta la vista de Gestión de Préstamos.
@@ -59,6 +167,7 @@ async function enviarYCapturarPrestamoCreado(page) {
 
 test.describe('Módulo de Préstamos - Suite E2E Completa', () => {
   test.beforeEach(async ({ page }) => {
+    await mockLibraryApi(page);
     await login(page);
   });
 

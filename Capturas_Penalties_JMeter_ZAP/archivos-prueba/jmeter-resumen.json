@@ -1,0 +1,21 @@
+{
+  "solicitudes": 150,
+  "fallidas": 0,
+  "promedio_ms": 5.44,
+  "minimo_ms": 1.0,
+  "maximo_ms": 25.0,
+  "http_codes": [
+    {
+      "cantidad": 45,
+      "codigo": "200"
+    },
+    {
+      "cantidad": 30,
+      "codigo": "201"
+    },
+    {
+      "cantidad": 75,
+      "codigo": "400"
+    }
+  ]
+}

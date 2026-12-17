@@ -86,6 +86,31 @@ El servidor Express sirve automáticamente una interfaz web básica y modular de
 ### Convenciones para pruebas de interfaz
 Todos los elementos interactivos, formularios, mensajes de error, alertas toast, modales y filas de tabla incluyen atributos estables `id` y `data-testid` (por ejemplo: `nav-users`, `form-user-register`, `input-user-nombre`, `btn-submit-user`, `user-form-feedback`, `users-table`, `toast`, `app-modal`, `modal-confirm`).
 
+### Pruebas E2E de Penalizaciones y Multas (Playwright)
+
+Las suites `tests/loans.spec.js` y `tests/penalties.spec.js` validan la interfaz y los flujos principales usando respuestas API simuladas con Playwright. Esto evita que las pruebas E2E dependan de que MySQL esté poblado y permite reproducir las validaciones de éxito, error y estados vacíos. Estas pruebas comprueban los flujos de UI; no sustituyen las pruebas de integración directa con la base de datos.
+
+La suite `tests/penalties.spec.js` valida los flujos principales del módulo:
+
+1. Consultar y visualizar multas asociadas a un préstamo.
+2. Validar los campos obligatorios al registrar una multa.
+3. Registrar una multa y comprobar que la tabla se actualice.
+4. Confirmar el pago y verificar que las acciones queden deshabilitadas.
+5. Cancelar y confirmar la condonación de una multa.
+6. Rechazar IDs y montos no positivos antes de llamar a la API.
+7. Mostrar una advertencia cuando se consulta sin ID de préstamo.
+8. Mostrar el mensaje de tabla vacía si no hay multas.
+9. Presentar correctamente el error del servidor al fallar el registro.
+10. Mantener la multa pendiente y no llamar a la API al cancelar el pago.
+
+Para ejecutar todas las suites Playwright desde la carpeta del backend:
+
+```bash
+npx playwright test
+```
+
+Cada caso de penalizaciones guarda una captura de pantalla completa como `resultado-final.png` y la adjunta al resultado de Playwright. Los archivos se guardan bajo `test-results/`; el reporte HTML se genera en `playwright-report/` y se puede abrir con `npx playwright show-report`.
+
 ---
 
 ## 🧪 Pruebas Unitarias y Cobertura (Requerimiento 70% Exacto)

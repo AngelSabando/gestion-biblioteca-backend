@@ -1,0 +1,18 @@
+{
+  "scans": {
+    "scans": [
+      {
+        "reqCount": "31",
+        "alertCount": "0",
+        "progress": "100",
+        "newAlertCount": "0",
+        "id": "0",
+        "state": "FINISHED"
+      }
+    ]
+  },
+  "pending": {
+    "recordsToScan": "0"
+  },
+  "checkedAt": "2026-12-17T03:21:47.527Z"
+}

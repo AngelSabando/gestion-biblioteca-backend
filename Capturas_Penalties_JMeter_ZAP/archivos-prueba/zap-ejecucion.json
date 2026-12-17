@@ -1,0 +1,8 @@
+{
+  "base": "http://127.0.0.1:3001/api/v1/penalties",
+  "contextId": "2",
+  "policy": "Penalties - SQLi XSS CRLF",
+  "createdId": 4,
+  "startedAt": "2026-12-17T03:21:15.007Z",
+  "scanId": "0"
+}
